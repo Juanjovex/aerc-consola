@@ -3,6 +3,7 @@ import usuarios.fecha as fecha
 
 class Acciones:
 
+    # Pide los datos y registra un usuario nuevo
     def registro(self):
         print("\nOk!! Vamos a registrarte en el sistema...")
 
@@ -44,6 +45,7 @@ class Acciones:
         else:
             print("\nNo te has registrado correctamente!!")
 
+    # Pide email y contraseña, y abre el menu segun el rol
     def login(self):
         print("\nVale!! Identificate en el sistema...")
 
@@ -64,6 +66,7 @@ class Acciones:
         else:
             print("\nLogin incorrecto!! Intentalo mas tarde")
 
+    # Muestra el rol, el nombre, el centro, la regional y la fecha
     def bienvenida(self, usuario):
         datos = modelo.Usuario('', '', '', '', usuario[6], None, usuario[8])
         rol = datos.buscarRol()
@@ -77,35 +80,96 @@ class Acciones:
         print(fecha.fechaHoy())
         print("****************************************************")
 
+    # Menu del rol aseguramiento de la calidad (administrador)
     def menuAseguramiento(self, usuario):
         print("""
         Acciones disponibles:
+        -consultar programa (consultar)
+        -agregar registro calificado (agregar)
         -abrir autoevaluacion (abrir)
         -subir evidencias (subir)
         -asignar evaluador (asignar)
+        -ver resultados (resultados)
         -salir (salir)
         """)
 
         accion = input("¿Que quieres hacer?: ")
 
-        if accion == "salir":
+        if accion == "consultar":
+            self.menuPrograma(usuario)
+            self.menuAseguramiento(usuario)
+        elif accion == "agregar":
+            print("\nVamos a agregar un registro calificado...")
+            self.menuAseguramiento(usuario)
+        elif accion == "abrir":
+            print("\nVamos a abrir una autoevaluacion...")
+            self.menuAseguramiento(usuario)
+        elif accion == "subir":
+            print("\nVamos a subir una evidencia...")
+            self.menuAseguramiento(usuario)
+        elif accion == "asignar":
+            print("\nVamos a asignar evaluadores...")
+            self.menuAseguramiento(usuario)
+        elif accion == "resultados":
+            print("\nVamos a ver los resultados...")
+            self.menuAseguramiento(usuario)
+        elif accion == "salir":
             print(f"\nOk {usuario[1]}, hasta pronto!!!...")
             exit()
         else:
             print("\nEsa accion no existe!!")
             self.menuAseguramiento(usuario)
 
+    # Menu que sale cuando se consulta un programa de formacion
+    def menuPrograma(self, usuario):
+        print("""
+        Consultar programa:
+        -ver registro calificado (registro)
+        -ver autoevaluaciones y su estado (autoevaluaciones)
+        -ver alerta de renovacion (renovacion)
+        -volver al menu principal (volver)
+        """)
+
+        accion = input("¿Que quieres consultar?: ")
+
+        if accion == "registro":
+            print("\nVamos a ver el registro calificado...")
+            self.menuPrograma(usuario)
+        elif accion == "autoevaluaciones":
+            print("\nVamos a ver las autoevaluaciones...")
+            self.menuPrograma(usuario)
+        elif accion == "renovacion":
+            print("\nVamos a ver si ya toca pedir la renovacion...")
+            self.menuPrograma(usuario)
+        elif accion == "volver":
+            print("\nVolviendo al menu principal...")
+        else:
+            print("\nEsa accion no existe!!")
+            self.menuPrograma(usuario)
+
+    # Menu del rol evaluador
     def menuEvaluador(self, usuario):
         print("""
         Acciones disponibles:
-        - Salir (salir)
+        -ver evidencias pendientes (pendientes)
+        -evaluar evidencia (evaluar)
+        -salir (salir)
         """)
 
         accion = input("¿Que quieres hacer?: ")
 
-        if accion == "salir":
+        if accion == "pendientes":
+            print("\nVamos a ver cuantas evidencias te faltan...")
+            self.menuEvaluador(usuario)
+        elif accion == "evaluar":
+            print("\nVamos a evaluar una evidencia...")
+            self.menuEvaluador(usuario)
+        elif accion == "salir":
             print(f"\nOk {usuario[1]}, hasta pronto!!!...")
             exit()
         else:
             print("\nEsa accion no existe!!")
             self.menuEvaluador(usuario)
+
+    def validar_correo_sena(correo):
+         return correo.lower().endswith("@soy.sena.edu.co") and len(correo) > 16
