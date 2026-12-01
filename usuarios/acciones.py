@@ -80,7 +80,10 @@ class Acciones:
     def menuAseguramiento(self, usuario):
         print("""
         Acciones disponibles:
-        - Salir (salir)
+        -abrir autoevaluacion (abrir)
+        -subir evidencias (subir)
+        -asignar evaluador (asignar)
+        -salir (salir)
         """)
 
         accion = input("¿Que quieres hacer?: ")
