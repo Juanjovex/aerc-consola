@@ -38,6 +38,40 @@ class Usuario:
 
         return result
 
+    def identificar(self):
+        # Consulta para comprobar si existe el usuario
+        sql = "SELECT * FROM usuarios WHERE email = %s AND password = %s"
+
+        # Cifrar contraseña
+        cifrado = hashlib.sha256()
+        cifrado.update(self.password.encode('utf8'))
+
+        # Datos para la consulta
+        usuario = (self.email, cifrado.hexdigest())
+
+        cursor.execute(sql, usuario)
+        result = cursor.fetchone()
+
+        return result
+
+    def buscarRol(self):
+        sql = "SELECT * FROM roles WHERE id = %s"
+        rol = (self.rol_id,)
+
+        cursor.execute(sql, rol)
+        result = cursor.fetchone()
+
+        return result
+
+    def buscarCentro(self):
+        sql = "SELECT * FROM centros WHERE id = %s"
+        centro = (self.centro_id,)
+
+        cursor.execute(sql, centro)
+        result = cursor.fetchone()
+
+        return result
+
     def listarRoles(self):
         cursor.execute("SELECT * FROM roles ORDER BY id")
         result = cursor.fetchall()

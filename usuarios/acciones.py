@@ -1,4 +1,5 @@
 import usuarios.usuario as modelo
+import usuarios.fecha as fecha
 
 class Acciones:
 
@@ -42,3 +43,66 @@ class Acciones:
             print(f"\nPerfecto {registro[1].nombre}, te has registrado con el email {registro[1].email}")
         else:
             print("\nNo te has registrado correctamente!!")
+
+    def login(self):
+        print("\nVale!! Identificate en el sistema...")
+
+        email = input("Digita tu email: ")
+        password = input("Digita tu contraseña: ")
+
+        usuario = modelo.Usuario('', '', email, password)
+        login = usuario.identificar()
+
+        # login: 0=id, 1=nombre, 2=apellidos, 3=email, 4=password, 5=fecha, 6=rol_id, 7=cargo_id, 8=centro_id
+        if login != None:
+            self.bienvenida(login)
+
+            if login[6] == 1:
+                self.menuAseguramiento(login)
+            else:
+                self.menuEvaluador(login)
+        else:
+            print("\nLogin incorrecto!! Intentalo mas tarde")
+
+    def bienvenida(self, usuario):
+        datos = modelo.Usuario('', '', '', '', usuario[6], None, usuario[8])
+        rol = datos.buscarRol()
+        centro = datos.buscarCentro()
+
+        print("\n****************************************************")
+        print(f"Bienvenid@ {rol[1]}")
+        print(f"Nombre: {usuario[1]} {usuario[2]}")
+        print(f"Centro: {centro[1]}")
+        print(f"Regional: {centro[2]}")
+        print(fecha.fechaHoy())
+        print("****************************************************")
+
+    def menuAseguramiento(self, usuario):
+        print("""
+        Acciones disponibles:
+        - Salir (salir)
+        """)
+
+        accion = input("¿Que quieres hacer?: ")
+
+        if accion == "salir":
+            print(f"\nOk {usuario[1]}, hasta pronto!!!...")
+            exit()
+        else:
+            print("\nEsa accion no existe!!")
+            self.menuAseguramiento(usuario)
+
+    def menuEvaluador(self, usuario):
+        print("""
+        Acciones disponibles:
+        - Salir (salir)
+        """)
+
+        accion = input("¿Que quieres hacer?: ")
+
+        if accion == "salir":
+            print(f"\nOk {usuario[1]}, hasta pronto!!!...")
+            exit()
+        else:
+            print("\nEsa accion no existe!!")
+            self.menuEvaluador(usuario)
