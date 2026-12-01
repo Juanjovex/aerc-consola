@@ -6,7 +6,7 @@ Proyecto Registro Calificado con Python y MySql por Consola
 """
 from usuarios import acciones
 
-print("\nRegistro calificado con python y mysql por consola")
+print("\nBienvenido al sistema de registro calificado!!")
 
 print("""
 Acciones disponibles:
