@@ -1,5 +1,5 @@
 import datetime
-import registros.registro as modelo
+import registros_calificados.registro_calificado as modelo
 
 class Acciones:
 
@@ -7,7 +7,7 @@ class Acciones:
     def elegirPrograma(self):
         texto = input("\nEscribe el nombre del programa (o deja vacio para ver todos): ")
 
-        lista = modelo.Registro()
+        lista = modelo.RegistroCalificado()
         programas = lista.buscarProgramas(texto)
 
         if len(programas) == 0:
@@ -20,7 +20,7 @@ class Acciones:
 
         programa_id = input("Digita el numero del programa: ")
 
-        elegido = modelo.Registro(programa_id)
+        elegido = modelo.RegistroCalificado(programa_id)
         programa = elegido.buscarPrograma()
 
         if programa == None:
@@ -46,7 +46,7 @@ class Acciones:
                 return None
 
             # usuario[8] es el centro del usuario
-            registro = modelo.Registro(programa[0], usuario[8], numero, fecha_inicio)
+            registro = modelo.RegistroCalificado(programa[0], usuario[8], numero, fecha_inicio)
             guardar = registro.guardar()
 
             if guardar[0] >= 1:
@@ -57,7 +57,7 @@ class Acciones:
 
     # Muestra los registros calificados del programa en el centro del usuario
     def consultar(self, usuario, programa):
-        registro = modelo.Registro(programa[0], usuario[8])
+        registro = modelo.RegistroCalificado(programa[0], usuario[8])
         registros = registro.listar()
 
         if len(registros) == 0:

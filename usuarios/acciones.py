@@ -1,6 +1,6 @@
 import usuarios.usuario as modelo
 import usuarios.fecha as fecha
-import registros.acciones
+import registros_calificados.acciones
 
 class Acciones:
 
@@ -103,7 +103,7 @@ class Acciones:
         """)
 
         accion = input("¿Que quieres hacer?: ")
-        hazEl = registros.acciones.Acciones()
+        hazEl = registros_calificados.acciones.Acciones()
 
         if accion == "consultar":
             # Primero se elige el programa y despues que se quiere ver de el
@@ -144,7 +144,7 @@ class Acciones:
         """)
 
         accion = input("¿Que quieres consultar?: ")
-        hazEl = registros.acciones.Acciones()
+        hazEl = registros_calificados.acciones.Acciones()
 
         if accion == "registro":
             hazEl.consultar(usuario, programa)

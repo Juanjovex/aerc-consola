@@ -4,7 +4,7 @@ connect = conexion.conectar()
 database = connect[0]
 cursor = connect[1]
 
-class Registro:
+class RegistroCalificado:
 
     def __init__(self, programa_id = "", centro_id = "", numero = "", fecha_inicio = ""):
         self.programa_id = programa_id
