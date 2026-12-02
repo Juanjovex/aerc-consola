@@ -1,5 +1,6 @@
 import usuarios.usuario as modelo
 import usuarios.fecha as fecha
+import registros.acciones
 
 class Acciones:
 
@@ -29,6 +30,14 @@ class Acciones:
             for cargo in cargos:
                 print(f"{cargo[0]}. {cargo[1]}")
             cargo_id = input("Digita el numero de tu cargo: ")
+
+        # Revisar que el correo sea del SENA segun el cargo
+        if self.validar_correo_sena(email, cargo_id) == False:
+            print("\nEl correo no es valido para tu cargo!!")
+            print("Aprendices: @soy.sena.edu.co")
+            print("Egresados: @soy.sena.edu.co u otro correo")
+            print("Instructores y administrativos: @sena.edu.co")
+            return None
 
         # Elegir el centro de formacion
         print("\n---------- CENTROS ----------")
@@ -94,12 +103,16 @@ class Acciones:
         """)
 
         accion = input("¿Que quieres hacer?: ")
+        hazEl = registros.acciones.Acciones()
 
         if accion == "consultar":
-            self.menuPrograma(usuario)
+            # Primero se elige el programa y despues que se quiere ver de el
+            programa = hazEl.elegirPrograma()
+            if programa != None:
+                self.menuPrograma(usuario, programa)
             self.menuAseguramiento(usuario)
         elif accion == "agregar":
-            print("\nVamos a agregar un registro calificado...")
+            hazEl.agregar(usuario)
             self.menuAseguramiento(usuario)
         elif accion == "abrir":
             print("\nVamos a abrir una autoevaluacion...")
@@ -121,9 +134,9 @@ class Acciones:
             self.menuAseguramiento(usuario)
 
     # Menu que sale cuando se consulta un programa de formacion
-    def menuPrograma(self, usuario):
-        print("""
-        Consultar programa:
+    def menuPrograma(self, usuario, programa):
+        print(f"""
+        Consultar programa: {programa[1]}
         -ver registro calificado (registro)
         -ver autoevaluaciones y su estado (autoevaluaciones)
         -ver alerta de renovacion (renovacion)
@@ -131,21 +144,22 @@ class Acciones:
         """)
 
         accion = input("¿Que quieres consultar?: ")
+        hazEl = registros.acciones.Acciones()
 
         if accion == "registro":
-            print("\nVamos a ver el registro calificado...")
-            self.menuPrograma(usuario)
+            hazEl.consultar(usuario, programa)
+            self.menuPrograma(usuario, programa)
         elif accion == "autoevaluaciones":
             print("\nVamos a ver las autoevaluaciones...")
-            self.menuPrograma(usuario)
+            self.menuPrograma(usuario, programa)
         elif accion == "renovacion":
             print("\nVamos a ver si ya toca pedir la renovacion...")
-            self.menuPrograma(usuario)
+            self.menuPrograma(usuario, programa)
         elif accion == "volver":
             print("\nVolviendo al menu principal...")
         else:
             print("\nEsa accion no existe!!")
-            self.menuPrograma(usuario)
+            self.menuPrograma(usuario, programa)
 
     # Menu del rol evaluador
     def menuEvaluador(self, usuario):
@@ -171,5 +185,17 @@ class Acciones:
             print("\nEsa accion no existe!!")
             self.menuEvaluador(usuario)
 
-    def validar_correo_sena(correo):
-         return correo.lower().endswith("@soy.sena.edu.co") and len(correo) > 16
+    # Revisa que el correo sea del SENA segun el cargo
+    # cargo_id: "1" Aprendiz, "3" Egresado, los demas son instructores y administrativos
+    def validar_correo_sena(self, correo, cargo_id):
+        correo = correo.lower()
+
+        # Aprendices: correo @soy.sena.edu.co
+        if cargo_id == "1":
+            return correo.endswith("@soy.sena.edu.co") and len(correo) > 16
+        # Egresados: @soy.sena.edu.co o cualquier otro correo
+        elif cargo_id == "3":
+            return "@" in correo and "." in correo
+        # Instructores, administrativos y aseguramiento: correo @sena.edu.co
+        else:
+            return correo.endswith("@sena.edu.co") and len(correo) > 12
