@@ -6,21 +6,20 @@ Proyecto Registro Calificado con Python y MySql por Consola
 """
 from usuarios import acciones
 
-print("\nBienvenido al sistema de registro calificado!!")
+print("\n========= REGISTRO CALIFICADO =========")
 
 print("""
-Acciones disponibles:
-    - registro
-    - login
+    1. Registrame
+    2. Iniciar sesion
 """)
 
 hazEl = acciones.Acciones()
 
-accion = input("¿Que quieres hacer?: ")
+accion = input("Digita el numero de la opcion: ")
 
-if accion == "registro":
+if accion == "1":
     hazEl.registro()
-elif accion == "login":
+elif accion == "2":
     hazEl.login()
 else:
     print("\nEsa accion no existe!!")

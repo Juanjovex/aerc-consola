@@ -31,14 +31,6 @@ class Acciones:
                 print(f"{cargo[0]}. {cargo[1]}")
             cargo_id = input("Digita el numero de tu cargo: ")
 
-        # Revisar que el correo sea del SENA segun el cargo
-        if self.validar_correo_sena(email, cargo_id) == False:
-            print("\nEl correo no es valido para tu cargo!!")
-            print("Aprendices: @soy.sena.edu.co")
-            print("Egresados: @soy.sena.edu.co u otro correo")
-            print("Instructores y administrativos: @sena.edu.co")
-            return None
-
         # Elegir el centro de formacion
         print("\n---------- CENTROS ----------")
         centros = lista.listarCentros()
@@ -93,109 +85,94 @@ class Acciones:
     def menuAseguramiento(self, usuario):
         print("""
         Acciones disponibles:
-        -consultar programa (consultar)
-        -agregar registro calificado (agregar)
-        -abrir autoevaluacion (abrir)
-        -subir evidencias (subir)
-        -asignar evaluador (asignar)
-        -ver resultados (resultados)
-        -salir (salir)
+        1. Consultar programa
+        2. Agregar registro calificado
+        3. Abrir autoevaluacion
+        4. Subir evidencias
+        5. Asignar evaluador
+        6. Ver resultados
+        7. Salir
         """)
 
-        accion = input("¿Que quieres hacer?: ")
+        accion = input("Digita el numero de la opcion: ")
         hazEl = registros_calificados.acciones.Acciones()
 
-        if accion == "consultar":
+        if accion == "1":
             # Primero se elige el programa y despues que se quiere ver de el
             programa = hazEl.elegirPrograma()
             if programa != None:
                 self.menuPrograma(usuario, programa)
             self.menuAseguramiento(usuario)
-        elif accion == "agregar":
+        elif accion == "2":
             hazEl.agregar(usuario)
             self.menuAseguramiento(usuario)
-        elif accion == "abrir":
+        elif accion == "3":
             print("\nVamos a abrir una autoevaluacion...")
             self.menuAseguramiento(usuario)
-        elif accion == "subir":
+        elif accion == "4":
             print("\nVamos a subir una evidencia...")
             self.menuAseguramiento(usuario)
-        elif accion == "asignar":
+        elif accion == "5":
             print("\nVamos a asignar evaluadores...")
             self.menuAseguramiento(usuario)
-        elif accion == "resultados":
+        elif accion == "6":
             print("\nVamos a ver los resultados...")
             self.menuAseguramiento(usuario)
-        elif accion == "salir":
+        elif accion == "7":
             print(f"\nOk {usuario[1]}, hasta pronto!!!...")
             exit()
         else:
-            print("\nEsa accion no existe!!")
+            print("\nEsa opcion no existe!!")
             self.menuAseguramiento(usuario)
 
     # Menu que sale cuando se consulta un programa de formacion
     def menuPrograma(self, usuario, programa):
         print(f"""
         Consultar programa: {programa[1]}
-        -ver registro calificado (registro)
-        -ver autoevaluaciones y su estado (autoevaluaciones)
-        -ver alerta de renovacion (renovacion)
-        -volver al menu principal (volver)
+        1. Ver registro calificado
+        2. Ver autoevaluaciones y su estado
+        3. Ver alerta de renovacion
+        4. Volver al menu principal
         """)
 
-        accion = input("¿Que quieres consultar?: ")
+        accion = input("Digita el numero de la opcion: ")
         hazEl = registros_calificados.acciones.Acciones()
 
-        if accion == "registro":
+        if accion == "1":
             hazEl.consultar(usuario, programa)
             self.menuPrograma(usuario, programa)
-        elif accion == "autoevaluaciones":
+        elif accion == "2":
             print("\nVamos a ver las autoevaluaciones...")
             self.menuPrograma(usuario, programa)
-        elif accion == "renovacion":
+        elif accion == "3":
             print("\nVamos a ver si ya toca pedir la renovacion...")
             self.menuPrograma(usuario, programa)
-        elif accion == "volver":
+        elif accion == "4":
             print("\nVolviendo al menu principal...")
         else:
-            print("\nEsa accion no existe!!")
+            print("\nEsa opcion no existe!!")
             self.menuPrograma(usuario, programa)
 
     # Menu del rol evaluador
     def menuEvaluador(self, usuario):
         print("""
         Acciones disponibles:
-        -ver evidencias pendientes (pendientes)
-        -evaluar evidencia (evaluar)
-        -salir (salir)
+        1. Ver evidencias pendientes
+        2. Evaluar evidencia
+        3. Salir
         """)
 
-        accion = input("¿Que quieres hacer?: ")
+        accion = input("Digita el numero de la opcion: ")
 
-        if accion == "pendientes":
+        if accion == "1":
             print("\nVamos a ver cuantas evidencias te faltan...")
             self.menuEvaluador(usuario)
-        elif accion == "evaluar":
+        elif accion == "2":
             print("\nVamos a evaluar una evidencia...")
             self.menuEvaluador(usuario)
-        elif accion == "salir":
+        elif accion == "3":
             print(f"\nOk {usuario[1]}, hasta pronto!!!...")
             exit()
         else:
-            print("\nEsa accion no existe!!")
+            print("\nEsa opcion no existe!!")
             self.menuEvaluador(usuario)
-
-    # Revisa que el correo sea del SENA segun el cargo
-    # cargo_id: "1" Aprendiz, "3" Egresado, los demas son instructores y administrativos
-    def validar_correo_sena(self, correo, cargo_id):
-        correo = correo.lower()
-
-        # Aprendices: correo @soy.sena.edu.co
-        if cargo_id == "1":
-            return correo.endswith("@soy.sena.edu.co") and len(correo) > 16
-        # Egresados: @soy.sena.edu.co o cualquier otro correo
-        elif cargo_id == "3":
-            return "@" in correo and "." in correo
-        # Instructores, administrativos y aseguramiento: correo @sena.edu.co
-        else:
-            return correo.endswith("@sena.edu.co") and len(correo) > 12
