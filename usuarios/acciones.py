@@ -98,10 +98,12 @@ class Acciones:
         hazEl = registros_calificados.acciones.Acciones()
 
         if accion == "1":
-            # Primero se elige el programa y despues que se quiere ver de el
+            # Se elige el programa, luego el centro, y se muestra como esta
             programa = hazEl.elegirPrograma()
             if programa != None:
-                self.menuPrograma(usuario, programa)
+                programa_centro = hazEl.elegirCentro(programa)
+                if programa_centro != None:
+                    hazEl.consultar(programa, programa_centro)
             self.menuAseguramiento(usuario)
         elif accion == "2":
             hazEl.agregar(usuario)
@@ -124,34 +126,6 @@ class Acciones:
         else:
             print("\nEsa opcion no existe!!")
             self.menuAseguramiento(usuario)
-
-    # Menu que sale cuando se consulta un programa de formacion
-    def menuPrograma(self, usuario, programa):
-        print(f"""
-        Consultar programa: {programa[1]}
-        1. Ver registro calificado
-        2. Ver autoevaluaciones y su estado
-        3. Ver alerta de renovacion
-        4. Volver al menu principal
-        """)
-
-        accion = input("Digita el numero de la opcion: ")
-        hazEl = registros_calificados.acciones.Acciones()
-
-        if accion == "1":
-            hazEl.consultar(usuario, programa)
-            self.menuPrograma(usuario, programa)
-        elif accion == "2":
-            print("\nVamos a ver las autoevaluaciones...")
-            self.menuPrograma(usuario, programa)
-        elif accion == "3":
-            print("\nVamos a ver si ya toca pedir la renovacion...")
-            self.menuPrograma(usuario, programa)
-        elif accion == "4":
-            print("\nVolviendo al menu principal...")
-        else:
-            print("\nEsa opcion no existe!!")
-            self.menuPrograma(usuario, programa)
 
     # Menu del rol evaluador
     def menuEvaluador(self, usuario):

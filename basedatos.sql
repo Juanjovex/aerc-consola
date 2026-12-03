@@ -45,17 +45,25 @@ CREATE TABLE programas(
     CONSTRAINT pk_programas PRIMARY KEY(id)
 )ENGINE=InnoDb;
 
+CREATE TABLE programas_centros(
+    id          int(25) auto_increment not null,
+    programa_id int(25) not null,
+    centro_id   int(25) not null,
+    CONSTRAINT pk_programas_centros PRIMARY KEY(id),
+    CONSTRAINT uq_programa_centro UNIQUE(programa_id, centro_id),
+    CONSTRAINT fk_programa_centro_programa FOREIGN KEY(programa_id) REFERENCES programas(id),
+    CONSTRAINT fk_programa_centro_centro FOREIGN KEY(centro_id) REFERENCES centros(id)
+)ENGINE=InnoDb;
+
 CREATE TABLE registros_calificados(
-    id              int(25) auto_increment not null,
-    programa_id     int(25) not null,
-    centro_id       int(25) not null,
-    numero          varchar(50) not null,
-    fecha_inicio    date not null,
-    fecha_fin       date not null,
+    id                  int(25) auto_increment not null,
+    programa_centro_id  int(25) not null,
+    numero              varchar(50) not null,
+    fecha_inicio        date not null,
+    fecha_fin           date not null,
     CONSTRAINT pk_registros_calificados PRIMARY KEY(id),
     CONSTRAINT uq_numero UNIQUE(numero),
-    CONSTRAINT fk_registro_programa FOREIGN KEY(programa_id) REFERENCES programas(id),
-    CONSTRAINT fk_registro_centro FOREIGN KEY(centro_id) REFERENCES centros(id)
+    CONSTRAINT fk_registro_programa_centro FOREIGN KEY(programa_centro_id) REFERENCES programas_centros(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE condiciones(
@@ -133,6 +141,25 @@ INSERT INTO programas VALUES(null, 'Gestión Documental');
 INSERT INTO programas VALUES(null, 'Automatización Industrial');
 INSERT INTO programas VALUES(null, 'Mantenimiento de Equipo Biomédico');
 INSERT INTO programas VALUES(null, 'Procesamiento y Conservación de Alimentos');
+
+INSERT INTO programas_centros VALUES(null, 1, 1);
+INSERT INTO programas_centros VALUES(null, 1, 2);
+INSERT INTO programas_centros VALUES(null, 1, 3);
+INSERT INTO programas_centros VALUES(null, 2, 1);
+INSERT INTO programas_centros VALUES(null, 2, 3);
+INSERT INTO programas_centros VALUES(null, 3, 1);
+INSERT INTO programas_centros VALUES(null, 4, 1);
+INSERT INTO programas_centros VALUES(null, 5, 3);
+INSERT INTO programas_centros VALUES(null, 6, 4);
+INSERT INTO programas_centros VALUES(null, 7, 4);
+INSERT INTO programas_centros VALUES(null, 8, 1);
+INSERT INTO programas_centros VALUES(null, 8, 5);
+
+INSERT INTO registros_calificados VALUES(null, 1, 'Res. 005371', '2021-05-10', '2028-05-10');
+INSERT INTO registros_calificados VALUES(null, 2, 'Res. 012845', '2022-03-15', '2029-03-15');
+INSERT INTO registros_calificados VALUES(null, 4, 'Res. 004410', '2019-08-20', '2026-08-20');
+INSERT INTO registros_calificados VALUES(null, 4, 'Res. 016620', '2026-06-12', '2033-06-12');
+INSERT INTO registros_calificados VALUES(null, 6, 'Res. 000874', '2020-01-20', '2027-01-20');
 
 INSERT INTO condiciones VALUES(null, 'Denominación');
 INSERT INTO condiciones VALUES(null, 'Justificación');
