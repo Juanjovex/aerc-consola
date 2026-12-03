@@ -1,6 +1,7 @@
 import usuarios.usuario as modelo
 import usuarios.fecha as fecha
 import registros_calificados.acciones
+import autoevaluaciones.acciones
 
 class Acciones:
 
@@ -109,7 +110,8 @@ class Acciones:
             hazEl.registrar(usuario)
             self.menuAseguramiento(usuario)
         elif accion == "3":
-            print("\nVamos a abrir una autoevaluacion...")
+            autoevaluacion = autoevaluaciones.acciones.Acciones()
+            autoevaluacion.abrir(usuario)
             self.menuAseguramiento(usuario)
         elif accion == "4":
             print("\nVamos a subir una evidencia...")

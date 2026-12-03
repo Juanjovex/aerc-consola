@@ -150,7 +150,7 @@ class Acciones:
 
         print(f"\n----- Autoevaluaciones: {len(autoevaluaciones)} de 2 -----")
 
-        # autoevaluacion: 0=id, 1=registro_id, 2=usuario_id, 3=fecha
+        # autoevaluacion: 0=id, 1=registro_id, 2=usuario_id, 3=fecha, 4=numero (1 o 2)
         for autoevaluacion in autoevaluaciones:
             cuenta = datos.contarAutoevaluacion(autoevaluacion[0])
 
@@ -163,7 +163,7 @@ class Acciones:
                 estado = "Terminada"
                 terminadas += 1
 
-            print(f"{autoevaluaciones.index(autoevaluacion)+1}. {autoevaluacion[3]} - {estado} ({cuenta[0]} evidencias, {cuenta[1]} evaluaciones pendientes)")
+            print(f"Autoevaluacion {autoevaluacion[4]} - abierta el {autoevaluacion[3]} - {estado} ({cuenta[0]} evidencias, {cuenta[1]} evaluaciones pendientes)")
 
         # Para renovar se necesitan las 2 autoevaluaciones terminadas
         if terminadas >= 2:

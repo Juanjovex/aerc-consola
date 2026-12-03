@@ -86,8 +86,10 @@ CREATE TABLE autoevaluaciones(
     id              int(25) auto_increment not null,
     registro_id     int(25) not null,
     usuario_id      int(25) not null,
-    fecha           date not null,
+    fecha           datetime not null,
+    numero          int(25) not null,
     CONSTRAINT pk_autoevaluaciones PRIMARY KEY(id),
+    CONSTRAINT uq_autoevaluacion UNIQUE(registro_id, numero),
     CONSTRAINT fk_autoevaluacion_registro FOREIGN KEY(registro_id) REFERENCES registros_calificados(id),
     CONSTRAINT fk_autoevaluacion_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
 )ENGINE=InnoDb;

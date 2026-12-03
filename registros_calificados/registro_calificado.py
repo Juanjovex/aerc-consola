@@ -119,7 +119,7 @@ class RegistroCalificado:
 
     # Autoevaluaciones que se han hecho a un registro calificado
     def listarAutoevaluaciones(self, registro_id):
-        sql = "SELECT * FROM autoevaluaciones WHERE registro_id = %s ORDER BY fecha"
+        sql = "SELECT * FROM autoevaluaciones WHERE registro_id = %s ORDER BY numero"
         registro = (registro_id,)
 
         cursor.execute(sql, registro)
