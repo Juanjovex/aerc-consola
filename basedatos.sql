@@ -59,8 +59,8 @@ CREATE TABLE registros_calificados(
     id                  int(25) auto_increment not null,
     programa_centro_id  int(25) not null,
     numero              varchar(50) not null,
-    fecha_inicio        date not null,
-    fecha_fin           date not null,
+    fecha_inicio        datetime not null,
+    fecha_fin           datetime not null,
     CONSTRAINT pk_registros_calificados PRIMARY KEY(id),
     CONSTRAINT uq_numero UNIQUE(numero),
     CONSTRAINT fk_registro_programa_centro FOREIGN KEY(programa_centro_id) REFERENCES programas_centros(id)
@@ -160,6 +160,7 @@ INSERT INTO registros_calificados VALUES(null, 2, 'Res. 012845', '2022-03-15', '
 INSERT INTO registros_calificados VALUES(null, 4, 'Res. 004410', '2019-08-20', '2026-08-20');
 INSERT INTO registros_calificados VALUES(null, 4, 'Res. 016620', '2026-06-12', '2033-06-12');
 INSERT INTO registros_calificados VALUES(null, 6, 'Res. 000874', '2020-01-20', '2027-01-20');
+INSERT INTO registros_calificados VALUES(null, 7, 'Res. 002233', '2019-02-01', '2026-02-01');
 
 INSERT INTO condiciones VALUES(null, 'Denominación');
 INSERT INTO condiciones VALUES(null, 'Justificación');

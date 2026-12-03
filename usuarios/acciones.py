@@ -86,7 +86,7 @@ class Acciones:
         print("""
         Acciones disponibles:
         1. Consultar programa
-        2. Agregar registro calificado
+        2. Registrar resolucion de registro calificado
         3. Abrir autoevaluacion
         4. Subir evidencias
         5. Asignar evaluador
@@ -106,7 +106,7 @@ class Acciones:
                     hazEl.consultar(programa, programa_centro)
             self.menuAseguramiento(usuario)
         elif accion == "2":
-            hazEl.agregar(usuario)
+            hazEl.registrar(usuario)
             self.menuAseguramiento(usuario)
         elif accion == "3":
             print("\nVamos a abrir una autoevaluacion...")

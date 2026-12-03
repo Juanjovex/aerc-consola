@@ -1,3 +1,4 @@
+import datetime
 import usuarios.conexion as conexion
 
 connect = conexion.conectar()
@@ -6,15 +7,16 @@ cursor = connect[1]
 
 class RegistroCalificado:
 
-    def __init__(self, programa_id = "", centro_id = "", numero = "", fecha_inicio = "", programa_centro_id = ""):
+    def __init__(self, programa_id = "", centro_id = "", numero = "", programa_centro_id = ""):
         self.programa_id = programa_id
         self.centro_id = centro_id
         self.numero = numero
-        self.fecha_inicio = fecha_inicio
         self.programa_centro_id = programa_centro_id
 
-    # Guarda el registro calificado; la fecha de fin es 7 años despues del inicio
+    # Guarda la resolucion con la fecha y hora de ahora; el registro calificado dura 7 años
     def guardar(self):
+        self.fecha_inicio = datetime.datetime.now()
+
         sql = "INSERT INTO registros_calificados VALUES(null, %s, %s, %s, DATE_ADD(%s, INTERVAL 7 YEAR))"
         registro = (self.programa_centro_id, self.numero, self.fecha_inicio, self.fecha_inicio)
 
@@ -41,6 +43,23 @@ class RegistroCalificado:
         programa = (self.programa_id,)
 
         cursor.execute(sql, programa)
+        result = cursor.fetchone()
+
+        return result
+
+    # Trae todos los centros de formacion
+    def listarCentrosFormacion(self):
+        cursor.execute("SELECT * FROM centros ORDER BY id")
+        result = cursor.fetchall()
+
+        return result
+
+    # Trae un solo centro de formacion por su id
+    def buscarCentro(self):
+        sql = "SELECT * FROM centros WHERE id = %s"
+        centro = (self.centro_id,)
+
+        cursor.execute(sql, centro)
         result = cursor.fetchone()
 
         return result
@@ -79,13 +98,15 @@ class RegistroCalificado:
 
         return cursor.lastrowid
 
-    # Registros calificados del programa en el centro (el mas nuevo primero)
-    # Tambien calcula la fecha limite para renovar (6 años menos 1 dia)
-    # y la fecha desde la que hay que avisar (año y medio antes de que venza)
+    # Registros calificados del programa en el centro (el mas nuevo primero) con sus fechas:
+    # autoevaluacion 1 a los 2 años y medio, autoevaluacion 2 a los 5 años,
+    # aviso de renovacion año y medio antes de vencer y limite para pedirla 1 año antes
     def listar(self):
         sql = """SELECT id, numero, fecha_inicio, fecha_fin,
-                DATE_SUB(DATE_ADD(fecha_inicio, INTERVAL 6 YEAR), INTERVAL 1 DAY),
-                DATE_SUB(fecha_fin, INTERVAL 18 MONTH)
+                DATE_ADD(fecha_inicio, INTERVAL 30 MONTH),
+                DATE_ADD(fecha_inicio, INTERVAL 5 YEAR),
+                DATE_SUB(fecha_fin, INTERVAL 18 MONTH),
+                DATE_SUB(fecha_fin, INTERVAL 1 YEAR)
                 FROM registros_calificados
                 WHERE programa_centro_id = %s
                 ORDER BY fecha_inicio DESC"""

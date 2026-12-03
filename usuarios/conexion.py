@@ -7,7 +7,10 @@ def conectar():
         user="root",
         passwd="",
         database="rc_consola",
-        port=3306
+        port=3306,
+        #hase que los cambios en una base de datos se guarden en 
+        # automatico sin necesida de ejecutar el commit
+        autocommit=True
     )
 
     # Cursor para ejecutar las consultas
