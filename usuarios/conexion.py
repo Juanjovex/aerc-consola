@@ -1,7 +1,7 @@
 import mysql.connector
 
 def conectar():
-    # Conexion a la base de datos
+    # conexion a la base de datos
     database = mysql.connector.connect(
         host="localhost",
         user="root",
@@ -13,7 +13,7 @@ def conectar():
         autocommit=True
     )
 
-    # Cursor para ejecutar las consultas
+    # cursor para las consultas
     cursor = database.cursor(buffered=True)
 
     return [database, cursor]

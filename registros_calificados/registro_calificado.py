@@ -13,14 +13,14 @@ class RegistroCalificado:
         self.numero = numero
         self.programa_centro_id = programa_centro_id
 
-    # Guarda la resolucion con la fecha y hora de ahora; el registro calificado dura 7 años
+    # guardar la resolucion con la fecha de hoy, vence en 7 años
     def guardar(self):
         self.fecha_inicio = datetime.datetime.now()
 
         sql = "INSERT INTO registros_calificados VALUES(null, %s, %s, %s, DATE_ADD(%s, INTERVAL 7 YEAR))"
         registro = (self.programa_centro_id, self.numero, self.fecha_inicio, self.fecha_inicio)
 
-        # Si el numero ya existe, la base de datos genera un error
+        # si la resolucion ya existe sale error
         try:
             cursor.execute(sql, registro)
             database.commit()
@@ -30,14 +30,14 @@ class RegistroCalificado:
 
         return result
 
-    # Trae todos los programas de la base de datos
+    # todos los programas
     def listarProgramas(self):
         cursor.execute("SELECT * FROM programas ORDER BY id")
         result = cursor.fetchall()
 
         return result
 
-    # Trae un solo programa por su id
+    # buscar un programa
     def buscarPrograma(self):
         sql = "SELECT * FROM programas WHERE id = %s"
         programa = (self.programa_id,)
@@ -47,14 +47,14 @@ class RegistroCalificado:
 
         return result
 
-    # Trae todos los centros de formacion
+    # todos los centros
     def listarCentrosFormacion(self):
         cursor.execute("SELECT * FROM centros ORDER BY id")
         result = cursor.fetchall()
 
         return result
 
-    # Trae un solo centro de formacion por su id
+    # buscar un centro
     def buscarCentro(self):
         sql = "SELECT * FROM centros WHERE id = %s"
         centro = (self.centro_id,)
@@ -64,7 +64,7 @@ class RegistroCalificado:
 
         return result
 
-    # Centros que dictan el programa
+    # centros que dictan el programa
     def listarCentros(self):
         sql = """SELECT c.id, c.nombre, c.regional FROM programas_centros pc
                 INNER JOIN centros c ON c.id = pc.centro_id
@@ -76,7 +76,7 @@ class RegistroCalificado:
 
         return result
 
-    # Busca el programa en un centro
+    # buscar el programa en un centro
     def buscarProgramaCentro(self):
         sql = """SELECT pc.id, c.nombre, c.regional FROM programas_centros pc
                 INNER JOIN centros c ON c.id = pc.centro_id
@@ -88,7 +88,7 @@ class RegistroCalificado:
 
         return result
 
-    # Agrega el programa a un centro
+    # agregar el programa al centro
     def agregarProgramaCentro(self):
         sql = "INSERT INTO programas_centros VALUES(null, %s, %s)"
         datos = (self.programa_id, self.centro_id)
@@ -98,15 +98,13 @@ class RegistroCalificado:
 
         return cursor.lastrowid
 
-    # Registros calificados del programa en el centro (el mas nuevo primero) con sus fechas:
-    # autoevaluacion 1 a los 2 años y medio, autoevaluacion 2 a los 5 años,
-    # aviso de renovacion año y medio antes de vencer y limite para pedirla 1 año antes
+    # registros del programa en el centro con las fechas de las alertas
     def listar(self):
         sql = """SELECT id, numero, fecha_inicio, fecha_fin,
                 DATE_ADD(fecha_inicio, INTERVAL 30 MONTH),
                 DATE_ADD(fecha_inicio, INTERVAL 5 YEAR),
                 DATE_SUB(fecha_fin, INTERVAL 18 MONTH),
-                DATE_SUB(fecha_fin, INTERVAL 1 YEAR)
+                DATE_SUB(DATE_ADD(fecha_inicio, INTERVAL 6 YEAR), INTERVAL 1 DAY)
                 FROM registros_calificados
                 WHERE programa_centro_id = %s
                 ORDER BY fecha_inicio DESC"""
@@ -117,7 +115,7 @@ class RegistroCalificado:
 
         return result
 
-    # Autoevaluaciones que se han hecho a un registro calificado
+    # autoevaluaciones del registro calificado
     def listarAutoevaluaciones(self, registro_id):
         sql = "SELECT * FROM autoevaluaciones WHERE registro_id = %s ORDER BY numero"
         registro = (registro_id,)
@@ -127,20 +125,23 @@ class RegistroCalificado:
 
         return result
 
-    # Cuenta las evidencias y las evaluaciones de una autoevaluacion
-    # Devuelve [evidencias, pendientes, evaluadas]
+    # cuenta evidencias, pendientes y evaluadas
     def contarAutoevaluacion(self, autoevaluacion_id):
         datos = (autoevaluacion_id,)
 
         cursor.execute("SELECT COUNT(*) FROM evidencias WHERE autoevaluacion_id = %s", datos)
         evidencias = cursor.fetchone()[0]
 
-        cursor.execute("""SELECT COUNT(*) FROM evaluaciones WHERE estado = 'Pendiente'
-                       AND evidencia_id IN (SELECT id FROM evidencias WHERE autoevaluacion_id = %s)""", datos)
+        cursor.execute("""SELECT COUNT(*) FROM asignaciones a
+                       INNER JOIN evidencias e ON e.id = a.evidencia_id
+                       LEFT JOIN evaluaciones v ON v.asignacion_id = a.id
+                       WHERE e.autoevaluacion_id = %s AND v.id IS NULL""", datos)
         pendientes = cursor.fetchone()[0]
 
-        cursor.execute("""SELECT COUNT(*) FROM evaluaciones WHERE estado = 'Evaluada'
-                       AND evidencia_id IN (SELECT id FROM evidencias WHERE autoevaluacion_id = %s)""", datos)
+        cursor.execute("""SELECT COUNT(*) FROM evaluaciones v
+                       INNER JOIN asignaciones a ON a.id = v.asignacion_id
+                       INNER JOIN evidencias e ON e.id = a.evidencia_id
+                       WHERE e.autoevaluacion_id = %s""", datos)
         evaluadas = cursor.fetchone()[0]
 
         return [evidencias, pendientes, evaluadas]

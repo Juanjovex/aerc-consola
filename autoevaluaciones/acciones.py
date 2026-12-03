@@ -5,7 +5,38 @@ import autoevaluaciones.autoevaluacion as modelo
 
 class Acciones:
 
-    # Se elige el programa y el centro, se muestra como va y se abre la autoevaluacion 1 o 2
+    # elegir la autoevaluacion de un programa en un centro
+    def elegir(self):
+        registros = registros_calificados.acciones.Acciones()
+        programa = registros.elegirPrograma()
+
+        if programa == None:
+            return None
+
+        programa_centro = registros.elegirCentro(programa)
+
+        if programa_centro == None:
+            return None
+
+        datos = registro_modelo.RegistroCalificado(programa[0], programa_centro_id = programa_centro[0])
+        lista = datos.listar()
+
+        if len(lista) == 0:
+            print("\nEste programa no tiene registro calificado en este centro")
+            return None
+
+        numero = input("Digita el numero de la autoevaluacion (1 o 2): ")
+
+        # lista[0] es el registro mas nuevo
+        elegida = modelo.Autoevaluacion(lista[0][0], numero = numero)
+        autoevaluacion = elegida.buscar()
+
+        if autoevaluacion == None:
+            print(f"\nLa autoevaluacion {numero} no esta abierta, abrela con la opcion 3")
+
+        return autoevaluacion
+
+    # abrir autoevaluacion 1 o 2
     def abrir(self, usuario):
         print(f"\nOk {usuario[1]}!! Vamos a abrir una autoevaluacion...")
 
@@ -25,8 +56,7 @@ class Acciones:
                     print("\nPrimero registra la resolucion de registro calificado (opcion 2)")
                     return None
 
-                # La autoevaluacion se le hace al registro calificado mas nuevo
-                # registro: 0=id, 1=numero de la resolucion, 3=vence
+                # se usa el registro mas nuevo, registro[3] es cuando vence
                 registro = lista[0]
 
                 if datetime.datetime.now() > registro[3]:
@@ -48,5 +78,8 @@ class Acciones:
                     print(f"Centro: {programa_centro[1]}")
                     print(f"Resolucion: {registro[1]}")
                     print(f"Fecha: {guardar[1].fecha.strftime('%Y-%m-%d %H:%M')}")
+
+                    # se devuelve la autoevaluacion para mostrar sus condiciones
+                    return autoevaluacion.buscar()
                 else:
                     print(f"\nNo se abrio, la autoevaluacion {numero} de este registro calificado ya existe!!")

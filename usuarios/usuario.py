@@ -18,17 +18,17 @@ class Usuario:
         self.centro_id = centro_id
 
     def registrar(self):
-        # Fecha del sistema
+        # fecha del sistema
         fecha = datetime.datetime.now()
 
-        # Cifrar contraseña
+        # cifrar contraseña
         cifrado = hashlib.sha256()
         cifrado.update(self.password.encode('utf8'))
 
         sql = "INSERT INTO usuarios VALUES(null, %s, %s, %s, %s, %s, %s, %s, %s)"
         usuario = (self.nombre, self.apellidos, self.email, cifrado.hexdigest(), fecha, self.rol_id, self.cargo_id, self.centro_id)
 
-        # Si el email ya existe, la base de datos genera un error
+        # si el email ya existe sale error
         try:
             cursor.execute(sql, usuario)
             database.commit()
@@ -39,14 +39,14 @@ class Usuario:
         return result
 
     def identificar(self):
-        # Consulta para comprobar si existe el usuario
+        # consulta sql
         sql = "SELECT * FROM usuarios WHERE email = %s AND password = %s"
 
-        # Cifrar contraseña
+        # cifrar contraseña
         cifrado = hashlib.sha256()
         cifrado.update(self.password.encode('utf8'))
 
-        # Datos para la consulta
+        # datos para consulta
         usuario = (self.email, cifrado.hexdigest())
 
         cursor.execute(sql, usuario)

@@ -69,6 +69,7 @@ CREATE TABLE registros_calificados(
 CREATE TABLE condiciones(
     id          int(25) auto_increment not null,
     nombre      varchar(200) not null,
+    peso        int(25) not null,
     CONSTRAINT pk_condiciones PRIMARY KEY(id)
 )ENGINE=InnoDb;
 
@@ -76,10 +77,20 @@ CREATE TABLE items(
     id              int(25) auto_increment not null,
     condicion_id    int(25) not null,
     codigo          varchar(20) not null,
-    nombre          varchar(255) not null,
+    descripcion     MEDIUMTEXT not null,
     CONSTRAINT pk_items PRIMARY KEY(id),
     CONSTRAINT uq_codigo UNIQUE(codigo),
     CONSTRAINT fk_item_condicion FOREIGN KEY(condicion_id) REFERENCES condiciones(id)
+)ENGINE=InnoDb;
+
+CREATE TABLE items_cargos(
+    id          int(25) auto_increment not null,
+    item_id     int(25) not null,
+    cargo_id    int(25) not null,
+    CONSTRAINT pk_items_cargos PRIMARY KEY(id),
+    CONSTRAINT uq_item_cargo UNIQUE(item_id, cargo_id),
+    CONSTRAINT fk_item_cargo_item FOREIGN KEY(item_id) REFERENCES items(id),
+    CONSTRAINT fk_item_cargo_cargo FOREIGN KEY(cargo_id) REFERENCES cargos(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE autoevaluaciones(
@@ -100,24 +111,37 @@ CREATE TABLE evidencias(
     item_id             int(25) not null,
     nombre              varchar(200) not null,
     archivo             varchar(255) not null,
-    fecha               date not null,
+    fecha               datetime not null,
+    usuario_id          int(25) not null,
     CONSTRAINT pk_evidencias PRIMARY KEY(id),
     CONSTRAINT fk_evidencia_autoevaluacion FOREIGN KEY(autoevaluacion_id) REFERENCES autoevaluaciones(id),
-    CONSTRAINT fk_evidencia_item FOREIGN KEY(item_id) REFERENCES items(id)
+    CONSTRAINT fk_evidencia_item FOREIGN KEY(item_id) REFERENCES items(id),
+    CONSTRAINT fk_evidencia_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
+)ENGINE=InnoDb;
+
+CREATE TABLE asignaciones(
+    id              int(25) auto_increment not null,
+    evidencia_id    int(25) not null,
+    evaluador_id    int(25) not null,
+    asignador_id    int(25) not null,
+    fecha           datetime not null,
+    CONSTRAINT pk_asignaciones PRIMARY KEY(id),
+    CONSTRAINT uq_asignacion UNIQUE(evidencia_id, evaluador_id),
+    CONSTRAINT fk_asignacion_evidencia FOREIGN KEY(evidencia_id) REFERENCES evidencias(id),
+    CONSTRAINT fk_asignacion_evaluador FOREIGN KEY(evaluador_id) REFERENCES usuarios(id),
+    CONSTRAINT fk_asignacion_asignador FOREIGN KEY(asignador_id) REFERENCES usuarios(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE evaluaciones(
     id              int(25) auto_increment not null,
-    evidencia_id    int(25) not null,
-    usuario_id      int(25) not null,
-    estado          varchar(20) not null,
-    nota            float(5,2),
+    asignacion_id   int(25) not null,
+    nota            float(5,2) not null,
     observacion     MEDIUMTEXT,
-    fecha           date,
+    fecha           datetime not null,
     CONSTRAINT pk_evaluaciones PRIMARY KEY(id),
-    CONSTRAINT uq_evaluador UNIQUE(evidencia_id, usuario_id),
-    CONSTRAINT fk_evaluacion_evidencia FOREIGN KEY(evidencia_id) REFERENCES evidencias(id),
-    CONSTRAINT fk_evaluacion_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
+    CONSTRAINT uq_evaluacion UNIQUE(asignacion_id),
+    CONSTRAINT ck_nota CHECK(nota BETWEEN 1 AND 5),
+    CONSTRAINT fk_evaluacion_asignacion FOREIGN KEY(asignacion_id) REFERENCES asignaciones(id)
 )ENGINE=InnoDb;
 
 INSERT INTO roles VALUES(null, 'Aseguramiento de la Calidad');
@@ -128,6 +152,20 @@ INSERT INTO cargos VALUES(null, 'Instructor');
 INSERT INTO cargos VALUES(null, 'Egresado');
 INSERT INTO cargos VALUES(null, 'Coordinador Académico');
 INSERT INTO cargos VALUES(null, 'Subdirector de Centro');
+INSERT INTO cargos VALUES(null, 'Dinamizador Planeación');
+INSERT INTO cargos VALUES(null, 'Instructor SENNOVA');
+INSERT INTO cargos VALUES(null, 'Profesional Aseguramiento de la Calidad');
+INSERT INTO cargos VALUES(null, 'Equipo Pedagógico de Centro (EPC)');
+INSERT INTO cargos VALUES(null, 'Profesional ENI');
+INSERT INTO cargos VALUES(null, 'Líder Contrato de Aprendizaje');
+INSERT INTO cargos VALUES(null, 'Profesional Bienestar al Aprendiz');
+INSERT INTO cargos VALUES(null, 'Coordinador de Formación');
+INSERT INTO cargos VALUES(null, 'Profesional Diseño Curricular');
+INSERT INTO cargos VALUES(null, 'Líder Etapa Productiva');
+INSERT INTO cargos VALUES(null, 'Dinamizador SENNOVA');
+INSERT INTO cargos VALUES(null, 'Profesional de Emprendimiento');
+INSERT INTO cargos VALUES(null, 'Coordinador de Administración Educativa');
+INSERT INTO cargos VALUES(null, 'Dinamizador SIGA');
 
 INSERT INTO centros VALUES(null, 'Centro Agropecuario', 'Cauca');
 INSERT INTO centros VALUES(null, 'Centro de Teleinformática y Producción Industrial', 'Cauca');
@@ -164,30 +202,199 @@ INSERT INTO registros_calificados VALUES(null, 4, 'Res. 016620', '2026-06-12', '
 INSERT INTO registros_calificados VALUES(null, 6, 'Res. 000874', '2020-01-20', '2027-01-20');
 INSERT INTO registros_calificados VALUES(null, 7, 'Res. 002233', '2019-02-01', '2026-02-01');
 
-INSERT INTO condiciones VALUES(null, 'Denominación');
-INSERT INTO condiciones VALUES(null, 'Justificación');
-INSERT INTO condiciones VALUES(null, 'Aspectos curriculares');
-INSERT INTO condiciones VALUES(null, 'Organización de actividades académicas y proceso formativo');
-INSERT INTO condiciones VALUES(null, 'Investigación, innovación y/o creación artística y cultural');
-INSERT INTO condiciones VALUES(null, 'Relación con el sector externo');
-INSERT INTO condiciones VALUES(null, 'Instructores');
-INSERT INTO condiciones VALUES(null, 'Medios educativos');
-INSERT INTO condiciones VALUES(null, 'Infraestructura física y tecnológica');
+INSERT INTO condiciones VALUES(null, 'Denominación', 5);
+INSERT INTO condiciones VALUES(null, 'Justificación', 10);
+INSERT INTO condiciones VALUES(null, 'Aspectos curriculares', 15);
+INSERT INTO condiciones VALUES(null, 'Organización de actividades académicas y proceso formativo', 15);
+INSERT INTO condiciones VALUES(null, 'Investigación, innovación y/o creación artística y cultural', 10);
+INSERT INTO condiciones VALUES(null, 'Relación con el sector externo', 10);
+INSERT INTO condiciones VALUES(null, 'Instructores', 15);
+INSERT INTO condiciones VALUES(null, 'Medios educativos', 10);
+INSERT INTO condiciones VALUES(null, 'Infraestructura física y tecnológica', 10);
 
-INSERT INTO items VALUES(null, 1, '1.1.1.1', 'Análisis de la denominación frente a los contenidos curriculares');
-INSERT INTO items VALUES(null, 2, '2.1.1.2', 'Análisis de la empleabilidad de los egresados del programa');
-INSERT INTO items VALUES(null, 2, '2.1.1.3', 'Análisis de la matriz de pertinencia del programa');
-INSERT INTO items VALUES(null, 3, '3.4.1.3', 'Reporte de juicios evaluativos del programa');
-INSERT INTO items VALUES(null, 3, '3.4.1.4', 'Actas de equipo ejecutor del programa');
-INSERT INTO items VALUES(null, 4, '4.1.1.2', 'Planeación pedagógica del programa');
-INSERT INTO items VALUES(null, 4, '4.1.1.3', 'Organización de actividades en LMS');
-INSERT INTO items VALUES(null, 5, '5.1.1.1', 'Soporte de la competencia de investigación e innovación');
-INSERT INTO items VALUES(null, 5, '5.2.1.2', 'Reporte de horas de instructores para investigación');
-INSERT INTO items VALUES(null, 6, '6.1.2.2', 'Proyectos articulados con el sector externo');
-INSERT INTO items VALUES(null, 6, '6.1.2.3', 'Soportes del vínculo con el sector productivo');
-INSERT INTO items VALUES(null, 7, '7.1.1.1', 'Plantilla de instructores del programa');
-INSERT INTO items VALUES(null, 7, '7.2.1.2', 'Informe de capacitaciones de los instructores');
-INSERT INTO items VALUES(null, 8, '8.1.2.1', 'Plan de mantenimiento de los medios educativos');
-INSERT INTO items VALUES(null, 8, '8.2.1.1', 'Informe de biblioteca');
-INSERT INTO items VALUES(null, 9, '9.1.1.2', 'Plantilla de infraestructura del programa');
-INSERT INTO items VALUES(null, 9, '9.1.1.3', 'Descripción de la infraestructura tecnológica');
+INSERT INTO items VALUES(null, 1, '1.1.1.1', 'Documento de Análisis de la vigencia de la correlación y correspondencia de la denominación con los contenidos curriculares teniendo en cuenta los siguientes elementos: Diseño curricular, Acta de validación técnica y metodológica, NSCL/ Normas de competencia laboral que se encuentran en el diseño curricular del programa de formación, Soporte del Análisis de variables relacionadas a las Tendencias Sectoriales.');
+INSERT INTO items VALUES(null, 2, '2.1.1.1', 'Documento de Análisis que contenga los siguientes elementos: a) Periodicidad de la oferta (Oferta regular y oferta especial empresarial): Detalle de la oferta del programa, indicando si se aperturó o canceló por falta de demanda. b) Número de personas inscritas y matriculadas c) Número de matriculados vs número de certificados d) Permanencia - Retención');
+INSERT INTO items VALUES(null, 2, '2.1.1.2', 'Documento de Análisis que contega la Empleabilidad de los egresados del programa.');
+INSERT INTO items VALUES(null, 2, '2.1.1.3', 'Documento que contenga el análisis de la Matriz de pertinencia asociada al programa de formación.');
+INSERT INTO items VALUES(null, 3, '3.1.1.1', 'Evidencia que soporte la participación de aprendices e instructores en eventos internacionales, Nacionales (Locales y regionales) relacionados con el programa de formación, tales como: WorldSkills, proyectos para el fortalecimiento tecnológico de los programas de formación del SENA, Simposios, congresos, ponencias, proyectos de investigación, transferencias, entre otros. Esta evidencia se puede fortalecer con: * Acuerdos internacionales aplicables al programa de formación. * Convenios con instituciones (IES y otras) * Actividades que favorecen la internacionalización de instructores y aprendices (movilidad, transferencias de conocimiento, investigación con grupos internacionales, intercambio, bilingüismo, etc.) * Giras técnicas.');
+INSERT INTO items VALUES(null, 3, '3.1.1.3', 'Soportes del vínculo con el sector productivo teniendo en cuenta la etapa Lectiva y productiva del programa de formación. Esta evidencia se puede fortalecer con: Soportes de la vinculación de aprendices para el desarrollo de la etapa productiva (Relación de Contratos de Aprendizaje), entre otras modalidades.');
+INSERT INTO items VALUES(null, 3, '3.2.2.1', 'Soportes de capacitaciones o formación en pedagogía que hayan recibido los instructores del programa. Esta evidencia se puede fortalecer con: Acompañamientos de equipo pedagógico, Acompañamientos técnicos pedagógicos.');
+INSERT INTO items VALUES(null, 3, '3.2.2.2', 'Soporte de Productos de innovación pedagógica y didáctica del equipo ejecutor del programa (Productos de investigación pedagógica, productos técnicos pedagógicos, entre otros)');
+INSERT INTO items VALUES(null, 3, '3.2.2.3', 'Acto administrativo de conformación del equipo pedagógico del centro de formación y las respectivas actas de reunión periódicas.');
+INSERT INTO items VALUES(null, 3, '3.3.1.1', 'Evidencia actualizada de conceptualización teórica y epistemológica del programa.');
+INSERT INTO items VALUES(null, 3, '3.4.1.1', 'Seguimiento y evaluación etapa productiva (GFPI-F-023) de aprendices del programa.');
+INSERT INTO items VALUES(null, 3, '3.4.1.2', 'Lista de verificación aplicación de la ejecución de la Formación (GFPI-F- 025) y/o documentos complementarios utilizados para la verificación de las formaciones presenciales y virtuales.');
+INSERT INTO items VALUES(null, 3, '3.4.1.3', 'Reporte Juicios Evaluativos (Sofia Plus) del programa de formación.');
+INSERT INTO items VALUES(null, 3, '3.4.1.4', 'Actas generadas de equipo Ejecutor del programa.');
+INSERT INTO items VALUES(null, 3, '3.4.1.5', 'Acta de cierre de la formación (revisión y pertinencia, deserción, diseño de programa) de acuerdo al procedimiento de la ejecución de la Formación.');
+INSERT INTO items VALUES(null, 3, '3.4.1.6', 'Actas de Comité de evaluación y seguimiento de aprendices del programa de formación.');
+INSERT INTO items VALUES(null, 3, '3.4.1.7', 'Planes de mejoramiento de aprendices del programa.');
+INSERT INTO items VALUES(null, 4, '4.1.1.1', 'Documento que de cuenta de la correlación de las horas del programa de formación (según diseño curricular y el Registro Calificado del programa) frente a las horas ficha del programa cargadas a la ejecución, teniendo como fuente el Panel de monitoreo y vigilancia.');
+INSERT INTO items VALUES(null, 4, '4.1.1.2', 'Planeación Pedagógica del Programa');
+INSERT INTO items VALUES(null, 4, '4.1.1.3', 'Evidencia de la Organización de actividades en LMS, en concordancia con la planeación pedagógica y modalidad del programa.');
+INSERT INTO items VALUES(null, 5, '5.1.1.1', 'Soporte que el programa imparte la competencia relacionada con Investigación e innovación.');
+INSERT INTO items VALUES(null, 5, '5.1.1.2', 'Soporte de capacitación y/o trasferencia de conocimiento en investigación a instructores del programa de formación');
+INSERT INTO items VALUES(null, 5, '5.2.1.1', 'Evidencia que contenga: 1). Soporte del grupo de investigación y las líneas de investigacion asociadas al programa Formación 2). Registro de Semilleros de investigación Asociados al programa de Formación');
+INSERT INTO items VALUES(null, 5, '5.2.1.2', 'Reporte de la asignación de horas a instructores para investigación en el programa de Formación.');
+INSERT INTO items VALUES(null, 5, '5.3.1.1', 'Evidencia que contenga: 1). Reporte de los proyectos de investigación del Centro de Formación asociados al programa. 2). Productos de investigación asociados al Programa (Libros, Capítulos, artículos, patentes, revistas, publicaciones, entre otros)');
+INSERT INTO items VALUES(null, 6, '6.1.1.1', 'Adjunte las evidencias que apliquen al programa de formación: * Acuerdos y /o Alianzas para el desarrollo del programa de formación * Convenios Docencia Servicio (si aplica) * Actas de intención y proyectos, para el fortalecimiento tecnológico y de los programas de formación del SENA * Convenios derivados para la cadena de formación con las IES. *Entre otros documentos que pueda demostrar la articulación del programa de formación con el sector externo.');
+INSERT INTO items VALUES(null, 6, '6.1.2.1', 'Adjunte las evidencias que apliquen al programa de formación: *Reporte de proyectos presentados por aprendices y/o egresados del programa de formacion a Fondo emprender u Otras fuentes de financiación. * Reporte o acciones del área de emprendimiento asociados al programa. * Soportes de Producción de centros. (si Aplica) * Servicios tecnológicos prestados desde el programa de formación. (Si aplica) *Entre otros documentos que pueda demostrar la interacción con el sector externo que logre evidenciar la vinculación de la comunidad y sector productivo, social, cultural, público y privado.');
+INSERT INTO items VALUES(null, 6, '6.1.2.2', 'Proyectos desarrollados articulados con el Sector externo (Investigación, Productivos, otros)');
+INSERT INTO items VALUES(null, 6, '6.1.2.3', 'Soportes del vínculo con el sector productivo en las diferentes etapas (Lectiva- productiva) y modalidades de etapa productiva, del programa de formación.');
+INSERT INTO items VALUES(null, 7, '7.1.1.1', 'Plantilla de Instructores - Incluyendo las horas de dedicación al programa, con el perfil del instructor asociado, a la competencia del programa');
+INSERT INTO items VALUES(null, 7, '7.1.1.2', 'Anexo 2 Plan de contratación del periodo de Autoevaluación (inicial de cada vigencia) Actas de comité de selección de banco de instructores');
+INSERT INTO items VALUES(null, 7, '7.1.1.3', 'Reporte de contratos del sistema de información de contratistas.');
+INSERT INTO items VALUES(null, 7, '7.2.1.1', 'Evidencias de Talento Humano que contenga: 1) Reportes SEMMI (vinculación / actual) según periodo a evaluar. 2) Participación de instructores del programa en el Plan de Estímulos 3) Informe estadístico de la Participación de instructores en el plan de bienestar');
+INSERT INTO items VALUES(null, 7, '7.2.1.2', 'Informe de capacitaciones o formación en pedagogía técnica y trasversal que hayan recibido los instructores del programa (ENI)');
+INSERT INTO items VALUES(null, 7, '7.3.1.2', 'Evidencia que contenga: 1) Consolidado resultados evaluación del desempeño de instructores del programa. 2) Informes de Supervisión de Contratos. 3) Seguimiento Ejecución de la Formación del programa por medio del GFPI-F-025 y/o documentos complementarios utilizados para la verificación de las formaciones presenciales y virtuales. 4) Reporte de horas asignadas a los instructores del programa de formación registrados en SOFIA Plus en el P02-Gestión de Tiempos labores formativas, académicas, docentes, científicas, culturales y de extensión, Diagrama del instructor.');
+INSERT INTO items VALUES(null, 8, '8.1.1.1', 'Plantilla validación medios Educativos del programa si aplica: Verificación a través la plantilla de los medios educativos en el caso que existan convenios, escenarios de prácticas o ambientes externos.');
+INSERT INTO items VALUES(null, 8, '8.1.2.1', 'Plan de mantenimiento, actualización y reposición de los medios educativos.');
+INSERT INTO items VALUES(null, 8, '8.2.1.1', 'Informe de biblioteca que contenga capacitación y estadísticas de los aprendices e instructores frente al uso de recursos bibliograficos (físicos y digitales) del programa de formación.');
+INSERT INTO items VALUES(null, 9, '9.1.1.1', 'Evidencia que contenga: 1. Fichas técnicas de los ambientes de formación 2. Descripción general de la infraestructura que contribuye al desarrollo de la formación Y convenios o contratos vigentes de infraestructura. (si aplica)');
+INSERT INTO items VALUES(null, 9, '9.1.1.2', 'Plantilla de infraestructura del programa de formación. Nota: (si aplica) En el caso de programas de formación del área de la salud, relacione Actas y/o Informes con análisis de las acciones que realizan conjuntamente el programa con los escenarios de práctica, en sus procesos de certificación, acreditación, reconocimiento como hospital universitario y acciones de mejora. Relacione: Actas y/o Informes que evidencie, en el caso de programas de formación del área de la salud.');
+INSERT INTO items VALUES(null, 9, '9.1.1.3', 'Descripción de la infraestructura tecnológica por parte del operador de servicios tecnológicos.');
+
+INSERT INTO items_cargos VALUES(null, 1, 14);
+INSERT INTO items_cargos VALUES(null, 1, 2);
+INSERT INTO items_cargos VALUES(null, 1, 13);
+INSERT INTO items_cargos VALUES(null, 2, 5);
+INSERT INTO items_cargos VALUES(null, 2, 2);
+INSERT INTO items_cargos VALUES(null, 2, 18);
+INSERT INTO items_cargos VALUES(null, 3, 3);
+INSERT INTO items_cargos VALUES(null, 3, 8);
+INSERT INTO items_cargos VALUES(null, 3, 18);
+INSERT INTO items_cargos VALUES(null, 4, 1);
+INSERT INTO items_cargos VALUES(null, 4, 2);
+INSERT INTO items_cargos VALUES(null, 4, 13);
+INSERT INTO items_cargos VALUES(null, 5, 1);
+INSERT INTO items_cargos VALUES(null, 5, 2);
+INSERT INTO items_cargos VALUES(null, 5, 14);
+INSERT INTO items_cargos VALUES(null, 6, 3);
+INSERT INTO items_cargos VALUES(null, 6, 15);
+INSERT INTO items_cargos VALUES(null, 6, 13);
+INSERT INTO items_cargos VALUES(null, 7, 2);
+INSERT INTO items_cargos VALUES(null, 7, 9);
+INSERT INTO items_cargos VALUES(null, 7, 10);
+INSERT INTO items_cargos VALUES(null, 8, 2);
+INSERT INTO items_cargos VALUES(null, 8, 4);
+INSERT INTO items_cargos VALUES(null, 8, 9);
+INSERT INTO items_cargos VALUES(null, 9, 13);
+INSERT INTO items_cargos VALUES(null, 9, 9);
+INSERT INTO items_cargos VALUES(null, 9, 10);
+INSERT INTO items_cargos VALUES(null, 10, 2);
+INSERT INTO items_cargos VALUES(null, 10, 7);
+INSERT INTO items_cargos VALUES(null, 10, 8);
+INSERT INTO items_cargos VALUES(null, 11, 3);
+INSERT INTO items_cargos VALUES(null, 11, 18);
+INSERT INTO items_cargos VALUES(null, 11, 15);
+INSERT INTO items_cargos VALUES(null, 12, 2);
+INSERT INTO items_cargos VALUES(null, 12, 19);
+INSERT INTO items_cargos VALUES(null, 12, 14);
+INSERT INTO items_cargos VALUES(null, 13, 1);
+INSERT INTO items_cargos VALUES(null, 13, 18);
+INSERT INTO items_cargos VALUES(null, 13, 15);
+INSERT INTO items_cargos VALUES(null, 14, 4);
+INSERT INTO items_cargos VALUES(null, 14, 9);
+INSERT INTO items_cargos VALUES(null, 14, 19);
+INSERT INTO items_cargos VALUES(null, 15, 2);
+INSERT INTO items_cargos VALUES(null, 15, 5);
+INSERT INTO items_cargos VALUES(null, 15, 8);
+INSERT INTO items_cargos VALUES(null, 16, 2);
+INSERT INTO items_cargos VALUES(null, 16, 13);
+INSERT INTO items_cargos VALUES(null, 16, 19);
+INSERT INTO items_cargos VALUES(null, 17, 12);
+INSERT INTO items_cargos VALUES(null, 17, 2);
+INSERT INTO items_cargos VALUES(null, 17, 1);
+INSERT INTO items_cargos VALUES(null, 18, 2);
+INSERT INTO items_cargos VALUES(null, 18, 5);
+INSERT INTO items_cargos VALUES(null, 18, 8);
+INSERT INTO items_cargos VALUES(null, 19, 2);
+INSERT INTO items_cargos VALUES(null, 19, 4);
+INSERT INTO items_cargos VALUES(null, 19, 9);
+INSERT INTO items_cargos VALUES(null, 20, 1);
+INSERT INTO items_cargos VALUES(null, 20, 9);
+INSERT INTO items_cargos VALUES(null, 20, 8);
+INSERT INTO items_cargos VALUES(null, 21, 3);
+INSERT INTO items_cargos VALUES(null, 21, 7);
+INSERT INTO items_cargos VALUES(null, 21, 14);
+INSERT INTO items_cargos VALUES(null, 22, 16);
+INSERT INTO items_cargos VALUES(null, 22, 7);
+INSERT INTO items_cargos VALUES(null, 22, 10);
+INSERT INTO items_cargos VALUES(null, 23, 1);
+INSERT INTO items_cargos VALUES(null, 23, 16);
+INSERT INTO items_cargos VALUES(null, 23, 7);
+INSERT INTO items_cargos VALUES(null, 24, 3);
+INSERT INTO items_cargos VALUES(null, 24, 2);
+INSERT INTO items_cargos VALUES(null, 24, 16);
+INSERT INTO items_cargos VALUES(null, 25, 16);
+INSERT INTO items_cargos VALUES(null, 25, 7);
+INSERT INTO items_cargos VALUES(null, 25, 8);
+INSERT INTO items_cargos VALUES(null, 26, 3);
+INSERT INTO items_cargos VALUES(null, 26, 2);
+INSERT INTO items_cargos VALUES(null, 26, 13);
+INSERT INTO items_cargos VALUES(null, 27, 3);
+INSERT INTO items_cargos VALUES(null, 27, 18);
+INSERT INTO items_cargos VALUES(null, 27, 17);
+INSERT INTO items_cargos VALUES(null, 28, 13);
+INSERT INTO items_cargos VALUES(null, 28, 16);
+INSERT INTO items_cargos VALUES(null, 28, 8);
+INSERT INTO items_cargos VALUES(null, 29, 1);
+INSERT INTO items_cargos VALUES(null, 29, 3);
+INSERT INTO items_cargos VALUES(null, 29, 11);
+INSERT INTO items_cargos VALUES(null, 30, 1);
+INSERT INTO items_cargos VALUES(null, 30, 3);
+INSERT INTO items_cargos VALUES(null, 30, 14);
+INSERT INTO items_cargos VALUES(null, 31, 5);
+INSERT INTO items_cargos VALUES(null, 31, 6);
+INSERT INTO items_cargos VALUES(null, 31, 8);
+INSERT INTO items_cargos VALUES(null, 32, 5);
+INSERT INTO items_cargos VALUES(null, 32, 4);
+INSERT INTO items_cargos VALUES(null, 32, 6);
+INSERT INTO items_cargos VALUES(null, 33, 10);
+INSERT INTO items_cargos VALUES(null, 33, 2);
+INSERT INTO items_cargos VALUES(null, 33, 8);
+INSERT INTO items_cargos VALUES(null, 34, 9);
+INSERT INTO items_cargos VALUES(null, 34, 2);
+INSERT INTO items_cargos VALUES(null, 34, 10);
+INSERT INTO items_cargos VALUES(null, 35, 5);
+INSERT INTO items_cargos VALUES(null, 35, 4);
+INSERT INTO items_cargos VALUES(null, 35, 9);
+INSERT INTO items_cargos VALUES(null, 36, 12);
+INSERT INTO items_cargos VALUES(null, 36, 2);
+INSERT INTO items_cargos VALUES(null, 36, 1);
+INSERT INTO items_cargos VALUES(null, 37, 3);
+INSERT INTO items_cargos VALUES(null, 37, 2);
+INSERT INTO items_cargos VALUES(null, 37, 6);
+INSERT INTO items_cargos VALUES(null, 38, 7);
+INSERT INTO items_cargos VALUES(null, 38, 2);
+INSERT INTO items_cargos VALUES(null, 38, 8);
+INSERT INTO items_cargos VALUES(null, 39, 5);
+INSERT INTO items_cargos VALUES(null, 39, 2);
+INSERT INTO items_cargos VALUES(null, 39, 1);
+INSERT INTO items_cargos VALUES(null, 40, 4);
+INSERT INTO items_cargos VALUES(null, 40, 2);
+INSERT INTO items_cargos VALUES(null, 40, 3);
+INSERT INTO items_cargos VALUES(null, 41, 4);
+INSERT INTO items_cargos VALUES(null, 41, 2);
+INSERT INTO items_cargos VALUES(null, 41, 6);
+
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Aseguramiento', 'aseguramiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 1, null, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Aprendiz', 'aprendiz@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 1, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor', 'instructor@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 2, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Egresado', 'egresado@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 3, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Academico', 'coordinador.academico@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 4, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Subdirector', 'subdirector@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 5, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador Planeacion', 'planeacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 6, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor SENNOVA', 'instructor.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 7, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Aseguramiento', 'profesional.aseguramiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 8, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Equipo Pedagogico', 'epc@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 9, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional ENI', 'eni@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 10, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Contrato Aprendizaje', 'contrato.aprendizaje@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 11, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Bienestar', 'bienestar@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 12, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Formacion', 'coordinador.formacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 13, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Diseno Curricular', 'diseno.curricular@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 14, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Etapa Productiva', 'etapa.productiva@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 15, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SENNOVA', 'dinamizador.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 16, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Emprendimiento', 'emprendimiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 17, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Administracion', 'administracion.educativa@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 18, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SIGA', 'siga@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 19, 1);

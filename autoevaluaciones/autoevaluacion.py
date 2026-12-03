@@ -12,19 +12,29 @@ class Autoevaluacion:
         self.usuario_id = usuario_id
         self.numero = numero
 
-    # Abre la autoevaluacion con la fecha y hora de ahora
+    # abrir autoevaluacion con la fecha de hoy
     def guardar(self):
         self.fecha = datetime.datetime.now()
 
         sql = "INSERT INTO autoevaluaciones VALUES(null, %s, %s, %s, %s)"
         autoevaluacion = (self.registro_id, self.usuario_id, self.fecha, self.numero)
 
-        # Si esa autoevaluacion ya existe, la base de datos genera un error
+        # si ya existe sale error
         try:
             cursor.execute(sql, autoevaluacion)
             database.commit()
             result = [cursor.rowcount, self]
         except:
             result = [0, self]
+
+        return result
+
+    # buscar la autoevaluacion 1 o 2
+    def buscar(self):
+        sql = "SELECT * FROM autoevaluaciones WHERE registro_id = %s AND numero = %s"
+        datos = (self.registro_id, self.numero)
+
+        cursor.execute(sql, datos)
+        result = cursor.fetchone()
 
         return result

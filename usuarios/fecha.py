@@ -6,7 +6,7 @@ def fechaHoy():
 
     fecha = datetime.datetime.now()
 
-    # %w es el numero del dia de la semana (0 es domingo)
+    # %w es el dia de la semana, 0 es domingo
     dia = dias[int(fecha.strftime("%w"))]
     mes = meses[fecha.month - 1]
 

@@ -2,10 +2,12 @@ import usuarios.usuario as modelo
 import usuarios.fecha as fecha
 import registros_calificados.acciones
 import autoevaluaciones.acciones
+import evidencias.acciones
+import evaluaciones.acciones
 
 class Acciones:
 
-    # Pide los datos y registra un usuario nuevo
+    # registro de usuario
     def registro(self):
         print("\nOk!! Vamos a registrarte en el sistema...")
 
@@ -16,14 +18,14 @@ class Acciones:
 
         lista = modelo.Usuario()
 
-        # Elegir el rol
+        # elegir el rol
         print("\n---------- ROLES ----------")
         roles = lista.listarRoles()
         for rol in roles:
             print(f"{rol[0]}. {rol[1]}")
         rol_id = input("Digita el numero de tu rol: ")
 
-        # Solo el evaluador tiene cargo
+        # solo el evaluador tiene cargo
         cargo_id = None
         if rol_id == "2":
             print("\n---------- CARGOS ----------")
@@ -32,7 +34,7 @@ class Acciones:
                 print(f"{cargo[0]}. {cargo[1]}")
             cargo_id = input("Digita el numero de tu cargo: ")
 
-        # Elegir el centro de formacion
+        # elegir el centro
         print("\n---------- CENTROS ----------")
         centros = lista.listarCentros()
         for centro in centros:
@@ -47,7 +49,7 @@ class Acciones:
         else:
             print("\nNo te has registrado correctamente!!")
 
-    # Pide email y contraseña, y abre el menu segun el rol
+    # login, segun el rol abre su menu
     def login(self):
         print("\nVale!! Identificate en el sistema...")
 
@@ -57,7 +59,7 @@ class Acciones:
         usuario = modelo.Usuario('', '', email, password)
         login = usuario.identificar()
 
-        # login: 0=id, 1=nombre, 2=apellidos, 3=email, 4=password, 5=fecha, 6=rol_id, 7=cargo_id, 8=centro_id
+        # login[6] es el rol y login[8] el centro
         if login != None:
             self.bienvenida(login)
 
@@ -68,7 +70,7 @@ class Acciones:
         else:
             print("\nLogin incorrecto!! Intentalo mas tarde")
 
-    # Muestra el rol, el nombre, el centro, la regional y la fecha
+    # datos del usuario al entrar
     def bienvenida(self, usuario):
         datos = modelo.Usuario('', '', '', '', usuario[6], None, usuario[8])
         rol = datos.buscarRol()
@@ -82,7 +84,7 @@ class Acciones:
         print(fecha.fechaHoy())
         print("****************************************************")
 
-    # Menu del rol aseguramiento de la calidad (administrador)
+    # menu de aseguramiento de la calidad
     def menuAseguramiento(self, usuario):
         print("""
         Acciones disponibles:
@@ -99,7 +101,7 @@ class Acciones:
         hazEl = registros_calificados.acciones.Acciones()
 
         if accion == "1":
-            # Se elige el programa, luego el centro, y se muestra como esta
+            # programa, centro y como va
             programa = hazEl.elegirPrograma()
             if programa != None:
                 programa_centro = hazEl.elegirCentro(programa)
@@ -110,14 +112,21 @@ class Acciones:
             hazEl.registrar(usuario)
             self.menuAseguramiento(usuario)
         elif accion == "3":
-            autoevaluacion = autoevaluaciones.acciones.Acciones()
-            autoevaluacion.abrir(usuario)
+            # abre la autoevaluacion y muestra sus 9 condiciones
+            autoevaluacion = autoevaluaciones.acciones.Acciones().abrir(usuario)
+            if autoevaluacion != None:
+                evidencias.acciones.Acciones().condiciones(usuario, autoevaluacion)
             self.menuAseguramiento(usuario)
         elif accion == "4":
-            print("\nVamos a subir una evidencia...")
+            # sigue subiendo evidencias a una autoevaluacion ya abierta
+            print(f"\nOk {usuario[1]}!! Vamos a subir evidencias...")
+            autoevaluacion = autoevaluaciones.acciones.Acciones().elegir()
+            if autoevaluacion != None:
+                evidencias.acciones.Acciones().condiciones(usuario, autoevaluacion)
             self.menuAseguramiento(usuario)
         elif accion == "5":
-            print("\nVamos a asignar evaluadores...")
+            evaluacion = evaluaciones.acciones.Acciones()
+            evaluacion.asignar(usuario)
             self.menuAseguramiento(usuario)
         elif accion == "6":
             print("\nVamos a ver los resultados...")
@@ -129,7 +138,7 @@ class Acciones:
             print("\nEsa opcion no existe!!")
             self.menuAseguramiento(usuario)
 
-    # Menu del rol evaluador
+    # menu del evaluador
     def menuEvaluador(self, usuario):
         print("""
         Acciones disponibles:
@@ -139,12 +148,13 @@ class Acciones:
         """)
 
         accion = input("Digita el numero de la opcion: ")
+        hazEl = evaluaciones.acciones.Acciones()
 
         if accion == "1":
-            print("\nVamos a ver cuantas evidencias te faltan...")
+            hazEl.pendientes(usuario)
             self.menuEvaluador(usuario)
         elif accion == "2":
-            print("\nVamos a evaluar una evidencia...")
+            hazEl.evaluar(usuario)
             self.menuEvaluador(usuario)
         elif accion == "3":
             print(f"\nOk {usuario[1]}, hasta pronto!!!...")
