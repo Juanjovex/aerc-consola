@@ -1,25 +1,25 @@
-"""
-Proyecto Registro Calificado con Python y MySql por Consola
-- Abrir un asistente
-- Si elegimos registro, creara un usuario en la base de datos
-- Si elegimos login, identifica al usuario y le muestra su menu
-"""
 from usuarios import acciones
 
-print("\n========= REGISTRO CALIFICADO =========")
+hazEl = acciones.Acciones()
+accion = ""
 
-print("""
+# el menu de inicio se repite hasta que elija salir
+while accion != "3":
+    print("\n========= REGISTRO CALIFICADO =========")
+
+    print("""
     1. Registrame
     2. Iniciar sesion
-""")
+    3. Salir
+    """)
 
-hazEl = acciones.Acciones()
+    accion = input("Digita el numero de la opcion: ")
 
-accion = input("Digita el numero de la opcion: ")
-
-if accion == "1":
-    hazEl.registro()
-elif accion == "2":
-    hazEl.login()
-else:
-    print("\nEsa accion no existe!!")
+    if accion == "1":
+        hazEl.registro()
+    elif accion == "2":
+        hazEl.login()
+    elif accion == "3":
+        print("\nHasta pronto!!")
+    else:
+        print("\nEsa accion no existe!!")
