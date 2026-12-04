@@ -22,13 +22,18 @@ class Evidencia:
         sql = "INSERT INTO evidencias VALUES(null, %s, %s, %s, %s, %s, %s)"
         evidencia = (self.autoevaluacion_id, self.item_id, self.nombre, self.archivo, self.fecha, self.usuario_id)
 
-        cursor.execute(sql, evidencia)
-        database.commit()
+        # si el item ya tiene evidencia en esta autoevaluacion sale error
+        try:
+            cursor.execute(sql, evidencia)
+            database.commit()
 
-        # id de la evidencia que se acaba de guardar
-        self.id = cursor.lastrowid
+            # id de la evidencia que se acaba de guardar
+            self.id = cursor.lastrowid
+            result = [cursor.rowcount, self]
+        except:
+            result = [0, self]
 
-        return [cursor.rowcount, self]
+        return result
 
     # las 9 condiciones
     def listarCondiciones(self):

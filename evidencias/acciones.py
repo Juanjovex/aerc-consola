@@ -94,4 +94,4 @@ class Acciones:
             asignar = evaluaciones.acciones.Acciones()
             asignar.asignarEvidencia(usuario, str(guardar[1].id))
         else:
-            print("\nNo se subio la evidencia!!")
+            print("\nNo se subio, este item ya tiene evidencia en esta autoevaluacion!!")

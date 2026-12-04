@@ -38,8 +38,9 @@ class Acciones:
     def asignarEvidencia(self, usuario, evidencia_id):
         datos = modelo.Evaluacion(evidencia_id)
 
-        # los que ya estan asignados
+        # los que ya estan asignados, asignado[4] es su puesto
         asignados = datos.listarAsignados()
+        ocupados = []
         if len(asignados) > 0:
             print("\n---------- YA ASIGNADOS ----------")
             for asignado in asignados:
@@ -47,7 +48,19 @@ class Acciones:
                     estado = f"califico {asignado[3]}"
                 else:
                     estado = "pendiente"
-                print(f"{asignado[0]} {asignado[1]} - {asignado[2]} - {estado}")
+
+                if asignado[4] == 1:
+                    puesto = "1 (responsable)"
+                else:
+                    puesto = str(asignado[4])
+
+                print(f"Evaluador {puesto}: {asignado[0]} {asignado[1]} - {asignado[2]} - {estado}")
+                ocupados.append(asignado[4])
+
+        # cada evidencia lleva 4 evaluadores
+        if len(ocupados) == 4:
+            print("\nEsta evidencia ya tiene sus 4 evaluadores!!")
+            return None
 
         # solo salen los del centro con los cargos del item
         evaluadores = datos.listarEvaluadores()
@@ -63,22 +76,38 @@ class Acciones:
             print(f"{evaluador[0]}. {evaluador[1]} {evaluador[2]} - {evaluador[3]}")
             numeros.append(str(evaluador[0]))
 
-        # se asignan uno por uno
-        evaluador_id = input("Digita el numero del evaluador (0 para terminar): ")
+        # se llenan los puestos libres del 1 al 4, el 1 es el responsable
+        orden = 1
+        evaluador_id = ""
 
-        while evaluador_id != "0":
-            if evaluador_id in numeros:
-                asignacion = modelo.Evaluacion(evidencia_id, evaluador_id, usuario[0])
-                asignar = asignacion.asignar()
-
-                if asignar[0] >= 1:
-                    print("Asignado!!")
-                else:
-                    print("Esa persona ya estaba asignada a esta evidencia!!")
+        while orden <= 4 and evaluador_id != "0":
+            if orden in ocupados:
+                orden += 1
             else:
-                print("Ese evaluador no esta en la lista!!")
+                if orden == 1:
+                    puesto = "Evaluador 1 (responsable)"
+                else:
+                    puesto = f"Evaluador {orden}"
 
-            evaluador_id = input("Digita el numero del evaluador (0 para terminar): ")
+                evaluador_id = input(f"{puesto}, digita su numero (0 para terminar): ")
+
+                if evaluador_id in numeros:
+                    asignacion = modelo.Evaluacion(evidencia_id, evaluador_id, usuario[0], orden = orden)
+                    asignar = asignacion.asignar()
+
+                    if asignar[0] >= 1:
+                        print("Asignado!!")
+                        orden += 1
+                    else:
+                        print("Esa persona ya estaba asignada a esta evidencia!!")
+                elif evaluador_id != "0":
+                    print("Ese evaluador no esta en la lista!!")
+
+        # avisar si quedaron puestos sin llenar
+        if orden <= 4:
+            print("\nFaltan evaluadores, puedes completarlos despues con la opcion 5")
+        else:
+            print("\nPerfecto!! La evidencia quedo con sus 4 evaluadores")
 
     # evidencias pendientes del evaluador
     def pendientes(self, usuario):
