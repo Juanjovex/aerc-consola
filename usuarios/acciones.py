@@ -41,7 +41,38 @@ class Acciones:
             print(f"{centro[0]}. {centro[1]} - {centro[2]}")
         centro_id = input("Digita el numero de tu centro: ")
 
-        usuario = modelo.Usuario(nombre, apellidos, email, password, rol_id, cargo_id, centro_id)
+        # un centro solo tiene un aseguramiento de la calidad
+        if rol_id == "1":
+            centro = modelo.Usuario(centro_id = centro_id)
+            aseguramiento = centro.buscarAseguramiento()
+
+            if aseguramiento != None:
+                print(f"\nEste centro ya tiene aseguramiento de la calidad: {aseguramiento[1]} {aseguramiento[2]}")
+                print("Solo puede haber uno por centro!!")
+                return None
+
+        # aprendiz, instructor, egresado y coordinador academico dependen de un programa
+        programa_id = None
+        if cargo_id in ["1", "2", "3", "4"]:
+            centro = modelo.Usuario(centro_id = centro_id)
+            programas = centro.listarProgramas()
+
+            if len(programas) == 0:
+                print("\nEste centro no tiene programas registrados!!")
+                return None
+
+            print("\n---------- PROGRAMAS DEL CENTRO ----------")
+            numeros = []
+            for programa in programas:
+                print(f"{programa[0]}. {programa[1]}")
+                numeros.append(str(programa[0]))
+            programa_id = input("Digita el numero de tu programa: ")
+
+            if programa_id not in numeros:
+                print("\nEse programa no esta en la lista!!")
+                return None
+
+        usuario = modelo.Usuario(nombre, apellidos, email, password, rol_id, cargo_id, centro_id, programa_id)
         registro = usuario.registrar()
 
         if registro[0] >= 1:
