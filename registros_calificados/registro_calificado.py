@@ -76,14 +76,14 @@ class RegistroCalificado:
 
         return result
 
-    # centros que dictan el programa
-    def listarCentros(self):
-        sql = """SELECT c.id, c.nombre, c.regional FROM programas_centros pc
-                INNER JOIN centros c ON c.id = pc.centro_id
-                WHERE pc.programa_id = %s ORDER BY c.id"""
-        programa = (self.programa_id,)
+    # programas que dicta el centro
+    def listarProgramasCentro(self):
+        sql = """SELECT p.id, p.nombre FROM programas_centros pc
+                INNER JOIN programas p ON p.id = pc.programa_id
+                WHERE pc.centro_id = %s ORDER BY p.id"""
+        centro = (self.centro_id,)
 
-        cursor.execute(sql, programa)
+        cursor.execute(sql, centro)
         result = cursor.fetchall()
 
         return result

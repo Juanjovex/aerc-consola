@@ -5,18 +5,17 @@ import autoevaluaciones.autoevaluacion as modelo
 
 class Acciones:
 
-    # elegir la autoevaluacion de un programa en un centro
-    def elegir(self):
+    # elegir la autoevaluacion de un programa del centro del usuario
+    def elegir(self, usuario):
         registros = registros_calificados.acciones.Acciones()
-        programa = registros.elegirPrograma()
+        elegido = registros.elegirProgramaCentro(usuario)
 
-        if programa == None:
+        if elegido == None:
             return None
 
-        programa_centro = registros.elegirCentro(programa)
-
-        if programa_centro == None:
-            return None
+        # elegido[0] es el programa y elegido[1] su relacion con el centro
+        programa = elegido[0]
+        programa_centro = elegido[1]
 
         datos = registro_modelo.RegistroCalificado(programa[0], programa_centro_id = programa_centro[0])
         lista = datos.listar()
@@ -41,10 +40,12 @@ class Acciones:
         print(f"\nOk {usuario[1]}!! Vamos a abrir una autoevaluacion...")
 
         registros = registros_calificados.acciones.Acciones()
-        programa = registros.elegirPrograma()
+        elegido = registros.elegirProgramaCentro(usuario)
 
-        if programa != None:
-            programa_centro = registros.elegirCentro(programa)
+        if elegido != None:
+            # elegido[0] es el programa y elegido[1] su relacion con el centro
+            programa = elegido[0]
+            programa_centro = elegido[1]
 
             if programa_centro != None:
                 registros.consultar(programa, programa_centro)

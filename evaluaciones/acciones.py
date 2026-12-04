@@ -8,7 +8,7 @@ class Acciones:
     def asignar(self, usuario):
         print(f"\nOk {usuario[1]}!! Vamos a asignar evaluadores...")
 
-        autoevaluacion = autoevaluaciones.acciones.Acciones().elegir()
+        autoevaluacion = autoevaluaciones.acciones.Acciones().elegir(usuario)
 
         if autoevaluacion == None:
             return None

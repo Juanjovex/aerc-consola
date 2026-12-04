@@ -132,12 +132,10 @@ class Acciones:
         hazEl = registros_calificados.acciones.Acciones()
 
         if accion == "1":
-            # programa, centro y como va
-            programa = hazEl.elegirPrograma()
-            if programa != None:
-                programa_centro = hazEl.elegirCentro(programa)
-                if programa_centro != None:
-                    hazEl.consultar(programa, programa_centro)
+            # programa del centro y como va, elegido[0] es el programa y elegido[1] su centro
+            elegido = hazEl.elegirProgramaCentro(usuario)
+            if elegido != None:
+                hazEl.consultar(elegido[0], elegido[1])
             self.menuAseguramiento(usuario)
         elif accion == "2":
             hazEl.registrar(usuario)
@@ -151,7 +149,7 @@ class Acciones:
         elif accion == "4":
             # sigue subiendo evidencias a una autoevaluacion ya abierta
             print(f"\nOk {usuario[1]}!! Vamos a subir evidencias...")
-            autoevaluacion = autoevaluaciones.acciones.Acciones().elegir()
+            autoevaluacion = autoevaluaciones.acciones.Acciones().elegir(usuario)
             if autoevaluacion != None:
                 evidencias.acciones.Acciones().condiciones(usuario, autoevaluacion)
             self.menuAseguramiento(usuario)
