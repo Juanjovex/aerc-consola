@@ -22,6 +22,12 @@ CREATE TABLE centros(
     CONSTRAINT pk_centros PRIMARY KEY(id)
 )ENGINE=InnoDb;
 
+CREATE TABLE programas(
+    id          int(25) auto_increment not null,
+    nombre      varchar(200) not null,
+    CONSTRAINT pk_programas PRIMARY KEY(id)
+)ENGINE=InnoDb;
+
 CREATE TABLE usuarios(
     id          int(25) auto_increment not null,
     nombre      varchar(100) not null,
@@ -32,17 +38,13 @@ CREATE TABLE usuarios(
     rol_id      int(25) not null,
     cargo_id    int(25),
     centro_id   int(25) not null,
+    programa_id int(25),
     CONSTRAINT pk_usuarios PRIMARY KEY(id),
     CONSTRAINT uq_email UNIQUE(email),
     CONSTRAINT fk_usuario_rol FOREIGN KEY(rol_id) REFERENCES roles(id),
     CONSTRAINT fk_usuario_cargo FOREIGN KEY(cargo_id) REFERENCES cargos(id),
-    CONSTRAINT fk_usuario_centro FOREIGN KEY(centro_id) REFERENCES centros(id)
-)ENGINE=InnoDb;
-
-CREATE TABLE programas(
-    id          int(25) auto_increment not null,
-    nombre      varchar(200) not null,
-    CONSTRAINT pk_programas PRIMARY KEY(id)
+    CONSTRAINT fk_usuario_centro FOREIGN KEY(centro_id) REFERENCES centros(id),
+    CONSTRAINT fk_usuario_programa FOREIGN KEY(programa_id) REFERENCES programas(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE programas_centros(
@@ -56,14 +58,20 @@ CREATE TABLE programas_centros(
 )ENGINE=InnoDb;
 
 CREATE TABLE registros_calificados(
-    id                  int(25) auto_increment not null,
-    programa_centro_id  int(25) not null,
-    numero              varchar(50) not null,
-    fecha_inicio        datetime not null,
-    fecha_fin           datetime not null,
+    id                      int(25) auto_increment not null,
+    programa_centro_id      int(25) not null,
+    numero                  varchar(50) not null,
+    documento               varchar(255) not null,
+    fecha_inicio            datetime not null,
+    fecha_fin               datetime not null,
+    fecha_autoevaluacion1   datetime not null,
+    fecha_autoevaluacion2   datetime not null,
+    fecha_renovacion        datetime not null,
+    usuario_id              int(25),
     CONSTRAINT pk_registros_calificados PRIMARY KEY(id),
     CONSTRAINT uq_numero UNIQUE(numero),
-    CONSTRAINT fk_registro_programa_centro FOREIGN KEY(programa_centro_id) REFERENCES programas_centros(id)
+    CONSTRAINT fk_registro_programa_centro FOREIGN KEY(programa_centro_id) REFERENCES programas_centros(id),
+    CONSTRAINT fk_registro_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE condiciones(
@@ -114,6 +122,7 @@ CREATE TABLE evidencias(
     fecha               datetime not null,
     usuario_id          int(25) not null,
     CONSTRAINT pk_evidencias PRIMARY KEY(id),
+    CONSTRAINT uq_evidencia_item UNIQUE(autoevaluacion_id, item_id),
     CONSTRAINT fk_evidencia_autoevaluacion FOREIGN KEY(autoevaluacion_id) REFERENCES autoevaluaciones(id),
     CONSTRAINT fk_evidencia_item FOREIGN KEY(item_id) REFERENCES items(id),
     CONSTRAINT fk_evidencia_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
@@ -125,8 +134,10 @@ CREATE TABLE asignaciones(
     evaluador_id    int(25) not null,
     asignador_id    int(25) not null,
     fecha           datetime not null,
+    orden           int(25) not null,
     CONSTRAINT pk_asignaciones PRIMARY KEY(id),
     CONSTRAINT uq_asignacion UNIQUE(evidencia_id, evaluador_id),
+    CONSTRAINT uq_asignacion_orden UNIQUE(evidencia_id, orden),
     CONSTRAINT fk_asignacion_evidencia FOREIGN KEY(evidencia_id) REFERENCES evidencias(id),
     CONSTRAINT fk_asignacion_evaluador FOREIGN KEY(evaluador_id) REFERENCES usuarios(id),
     CONSTRAINT fk_asignacion_asignador FOREIGN KEY(asignador_id) REFERENCES usuarios(id)
@@ -195,12 +206,12 @@ INSERT INTO programas_centros VALUES(null, 7, 4);
 INSERT INTO programas_centros VALUES(null, 8, 1);
 INSERT INTO programas_centros VALUES(null, 8, 5);
 
-INSERT INTO registros_calificados VALUES(null, 1, 'Res. 005371', '2021-05-10', '2028-05-10');
-INSERT INTO registros_calificados VALUES(null, 2, 'Res. 012845', '2022-03-15', '2029-03-15');
-INSERT INTO registros_calificados VALUES(null, 4, 'Res. 004410', '2019-08-20', '2026-08-20');
-INSERT INTO registros_calificados VALUES(null, 4, 'Res. 016620', '2026-06-12', '2033-06-12');
-INSERT INTO registros_calificados VALUES(null, 6, 'Res. 000874', '2020-01-20', '2027-01-20');
-INSERT INTO registros_calificados VALUES(null, 7, 'Res. 002233', '2019-02-01', '2026-02-01');
+INSERT INTO registros_calificados VALUES(null, 1, 'Res. 005371', 'Res. 005371.pdf', '2021-05-10', '2028-05-10', '2023-11-10', '2026-05-10', '2027-05-09', null);
+INSERT INTO registros_calificados VALUES(null, 2, 'Res. 012845', 'Res. 012845.pdf', '2022-03-15', '2029-03-15', '2024-09-15', '2027-03-15', '2028-03-14', null);
+INSERT INTO registros_calificados VALUES(null, 4, 'Res. 004410', 'Res. 004410.pdf', '2019-08-20', '2026-08-20', '2022-02-20', '2024-08-20', '2025-08-19', null);
+INSERT INTO registros_calificados VALUES(null, 4, 'Res. 016620', 'Res. 016620.pdf', '2026-06-12', '2033-06-12', '2028-12-12', '2031-06-12', '2032-06-11', null);
+INSERT INTO registros_calificados VALUES(null, 6, 'Res. 000874', 'Res. 000874.pdf', '2020-01-20', '2027-01-20', '2022-07-20', '2025-01-20', '2026-01-19', null);
+INSERT INTO registros_calificados VALUES(null, 7, 'Res. 002233', 'Res. 002233.pdf', '2019-02-01', '2026-02-01', '2021-08-01', '2024-02-01', '2025-01-31', null);
 
 INSERT INTO condiciones VALUES(null, 'Denominación', 5);
 INSERT INTO condiciones VALUES(null, 'Justificación', 10);
@@ -378,23 +389,22 @@ INSERT INTO items_cargos VALUES(null, 41, 4);
 INSERT INTO items_cargos VALUES(null, 41, 2);
 INSERT INTO items_cargos VALUES(null, 41, 6);
 
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Aseguramiento', 'aseguramiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 1, null, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Aprendiz', 'aprendiz@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 1, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor', 'instructor@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 2, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Egresado', 'egresado@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 3, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Academico', 'coordinador.academico@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 4, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Subdirector', 'subdirector@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 5, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador Planeacion', 'planeacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 6, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor SENNOVA', 'instructor.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 7, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Aseguramiento', 'profesional.aseguramiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 8, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Equipo Pedagogico', 'epc@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 9, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional ENI', 'eni@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 10, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Contrato Aprendizaje', 'contrato.aprendizaje@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 11, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Bienestar', 'bienestar@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 12, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Formacion', 'coordinador.formacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 13, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Diseno Curricular', 'diseno.curricular@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 14, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Etapa Productiva', 'etapa.productiva@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 15, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SENNOVA', 'dinamizador.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 16, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Emprendimiento', 'emprendimiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 17, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Administracion', 'administracion.educativa@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 18, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SIGA', 'siga@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 19, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Aprendiz', 'aprendiz@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 1, 1, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor', 'instructor@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 2, 1, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Egresado', 'egresado@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 3, 1, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Academico', 'coordinador.academico@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 4, 1, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Subdirector', 'subdirector@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 5, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador Planeacion', 'planeacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 6, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor SENNOVA', 'instructor.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 7, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Aseguramiento', 'profesional.aseguramiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 8, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Equipo Pedagogico', 'epc@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 9, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional ENI', 'eni@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 10, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Contrato Aprendizaje', 'contrato.aprendizaje@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 11, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Bienestar', 'bienestar@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 12, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Formacion', 'coordinador.formacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 13, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Diseno Curricular', 'diseno.curricular@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 14, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Etapa Productiva', 'etapa.productiva@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 15, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SENNOVA', 'dinamizador.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 16, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Emprendimiento', 'emprendimiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 17, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Administracion', 'administracion.educativa@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 18, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SIGA', 'siga@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 19, 1, null);
