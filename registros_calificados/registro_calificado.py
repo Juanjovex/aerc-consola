@@ -7,18 +7,27 @@ cursor = connect[1]
 
 class RegistroCalificado:
 
-    def __init__(self, programa_id = "", centro_id = "", numero = "", programa_centro_id = ""):
+    def __init__(self, programa_id = "", centro_id = "", numero = "", programa_centro_id = "", documento = "", usuario_id = None):
         self.programa_id = programa_id
         self.centro_id = centro_id
         self.numero = numero
         self.programa_centro_id = programa_centro_id
+        self.documento = documento
+        self.usuario_id = usuario_id
 
-    # guardar la resolucion con la fecha de hoy, vence en 7 años
+    # guardar la resolucion con la fecha de hoy y sus fechas calculadas
     def guardar(self):
         self.fecha_inicio = datetime.datetime.now()
+        inicio = self.fecha_inicio
 
-        sql = "INSERT INTO registros_calificados VALUES(null, %s, %s, %s, DATE_ADD(%s, INTERVAL 7 YEAR))"
-        registro = (self.programa_centro_id, self.numero, self.fecha_inicio, self.fecha_inicio)
+        # fin: 7 años, autoevaluaciones: 2 años y medio y 5 años, renovacion: hasta 6 años menos 1 dia
+        sql = """INSERT INTO registros_calificados VALUES(null, %s, %s, %s, %s,
+                DATE_ADD(%s, INTERVAL 7 YEAR),
+                DATE_ADD(%s, INTERVAL 30 MONTH),
+                DATE_ADD(%s, INTERVAL 5 YEAR),
+                DATE_SUB(DATE_ADD(%s, INTERVAL 6 YEAR), INTERVAL 1 DAY),
+                %s)"""
+        registro = (self.programa_centro_id, self.numero, self.documento, inicio, inicio, inicio, inicio, inicio, self.usuario_id)
 
         # si la resolucion ya existe sale error
         try:
@@ -27,6 +36,16 @@ class RegistroCalificado:
             result = [cursor.rowcount, self]
         except:
             result = [0, self]
+
+        return result
+
+    # buscar la resolucion con las fechas que se guardaron
+    def buscar(self):
+        sql = "SELECT * FROM registros_calificados WHERE numero = %s"
+        registro = (self.numero,)
+
+        cursor.execute(sql, registro)
+        result = cursor.fetchone()
 
         return result
 
@@ -44,13 +63,6 @@ class RegistroCalificado:
 
         cursor.execute(sql, programa)
         result = cursor.fetchone()
-
-        return result
-
-    # todos los centros
-    def listarCentrosFormacion(self):
-        cursor.execute("SELECT * FROM centros ORDER BY id")
-        result = cursor.fetchall()
 
         return result
 
@@ -100,11 +112,12 @@ class RegistroCalificado:
 
     # registros del programa en el centro con las fechas de las alertas
     def listar(self):
+        # las fechas ya estan guardadas, solo se calcula el aviso de renovacion
         sql = """SELECT id, numero, fecha_inicio, fecha_fin,
-                DATE_ADD(fecha_inicio, INTERVAL 30 MONTH),
-                DATE_ADD(fecha_inicio, INTERVAL 5 YEAR),
+                fecha_autoevaluacion1,
+                fecha_autoevaluacion2,
                 DATE_SUB(fecha_fin, INTERVAL 18 MONTH),
-                DATE_SUB(DATE_ADD(fecha_inicio, INTERVAL 6 YEAR), INTERVAL 1 DAY)
+                fecha_renovacion
                 FROM registros_calificados
                 WHERE programa_centro_id = %s
                 ORDER BY fecha_inicio DESC"""

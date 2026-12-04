@@ -22,80 +22,88 @@ class Acciones:
 
         return programa
 
-    # elegir el centro que dicta el programa
-    def elegirCentro(self, programa):
-        lista = modelo.RegistroCalificado(programa[0])
-        centros = lista.listarCentros()
+    # elegir un programa del centro del usuario, usuario[8] es su centro
+    def elegirProgramaCentro(self, usuario):
+        lista = modelo.RegistroCalificado(centro_id = usuario[8])
+        programas = lista.listarProgramasCentro()
 
-        print("\n---------- CENTROS ----------")
-        for centro in centros:
-            print(f"{centro[0]}. {centro[1]} - {centro[2]}")
+        if len(programas) == 0:
+            print("\nTu centro no tiene programas, registra una resolucion con la opcion 2")
+            return None
 
-        centro_id = input("Digita el numero del centro: ")
+        print("\n---------- PROGRAMAS DE TU CENTRO ----------")
+        numeros = []
+        for programa in programas:
+            print(f"{programa[0]}. {programa[1]}")
+            numeros.append(str(programa[0]))
 
-        elegido = modelo.RegistroCalificado(programa[0], centro_id)
+        programa_id = input("Digita el numero del programa: ")
+
+        if programa_id not in numeros:
+            print("\nEse programa no esta en la lista!!")
+            return None
+
+        elegido = modelo.RegistroCalificado(programa_id, usuario[8])
+        programa = elegido.buscarPrograma()
         programa_centro = elegido.buscarProgramaCentro()
 
-        if programa_centro == None:
-            print("\nEse centro no dicta este programa!!")
+        # se devuelve el programa y su relacion con el centro
+        return [programa, programa_centro]
 
-        return programa_centro
-
-    # elegir centro de formacion
-    def elegirCentroFormacion(self):
-        lista = modelo.RegistroCalificado()
-        centros = lista.listarCentrosFormacion()
-
-        print("\n---------- CENTROS DE FORMACION ----------")
-        for centro in centros:
-            print(f"{centro[0]}. {centro[1]} - {centro[2]}")
-
-        centro_id = input("Digita el numero del centro de formacion: ")
-
-        elegido = modelo.RegistroCalificado(centro_id = centro_id)
-        centro = elegido.buscarCentro()
-
-        if centro == None:
-            print("\nEse centro no existe!!")
-
-        return centro
-
-    # registrar la resolucion de registro calificado del programa en un centro
+    # registrar la resolucion de registro calificado de un programa en el centro del usuario
     def registrar(self, usuario):
         print(f"\nOk {usuario[1]}!! Vamos a registrar la resolucion de registro calificado...")
 
         programa = self.elegirPrograma()
 
         if programa != None:
-            centro = self.elegirCentroFormacion()
+            # el centro es el del aseguramiento de la calidad, usuario[8]
+            datos = modelo.RegistroCalificado(programa[0], usuario[8])
+            centro = datos.buscarCentro()
 
-            if centro != None:
-                numero = input("Digita el numero de la resolucion: ")
+            numero = input("Digita el numero de la resolucion: ")
 
-                if numero == "":
-                    print("\nDebes digitar el numero de la resolucion!!")
-                    return None
+            if numero == "":
+                print("\nDebes digitar el numero de la resolucion!!")
+                return None
 
-                # si el centro no tiene el programa se agrega
-                datos = modelo.RegistroCalificado(programa[0], centro[0])
-                programa_centro = datos.buscarProgramaCentro()
+            # simulacion: el documento sale del numero de la resolucion
+            tecla = input("Presiona x para subir el documento de la resolucion: ")
 
-                if programa_centro == None:
-                    programa_centro_id = datos.agregarProgramaCentro()
-                else:
-                    programa_centro_id = programa_centro[0]
+            if tecla != "x" and tecla != "X":
+                print("\nNo se subio el documento, la resolucion no se guardo!!")
+                return None
 
-                registro = modelo.RegistroCalificado(programa[0], centro[0], numero, programa_centro_id)
-                guardar = registro.guardar()
+            documento = f"{numero}.pdf"
 
-                if guardar[0] >= 1:
-                    print(f"\nPerfecto!! Se guardo la resolucion {numero}")
-                    print(f"Programa: {programa[1]}")
-                    print(f"Centro: {centro[1]} - {centro[2]}")
-                    print(f"Fecha de la resolucion: {guardar[1].fecha_inicio.strftime('%Y-%m-%d %H:%M')}")
-                    print("El registro calificado dura 7 años desde esta fecha")
-                else:
-                    print("\nNo se guardo, puede que esa resolucion ya exista!!")
+            # si el centro no tiene el programa se agrega
+            programa_centro = datos.buscarProgramaCentro()
+
+            if programa_centro == None:
+                programa_centro_id = datos.agregarProgramaCentro()
+            else:
+                programa_centro_id = programa_centro[0]
+
+            # usuario[0] es quien registra la resolucion
+            registro = modelo.RegistroCalificado(programa[0], usuario[8], numero, programa_centro_id, documento, usuario[0])
+            guardar = registro.guardar()
+
+            if guardar[0] >= 1:
+                # traer las fechas que calculo la base de datos
+                fechas = registro.buscar()
+
+                print(f"\nPerfecto!! Se guardo la resolucion {numero}")
+                print(f"Programa: {programa[1]}")
+                print(f"Centro: {centro[1]} - {centro[2]}")
+                print(f"Documento: {documento}")
+                print("\n----- Fechas del registro calificado -----")
+                print(f"Fecha de la resolucion: {fechas[4].strftime('%Y-%m-%d')}")
+                print(f"Autoevaluacion 1 (a los 2 años y medio): {fechas[6].strftime('%Y-%m-%d')}")
+                print(f"Autoevaluacion 2 (a los 5 años): {fechas[7].strftime('%Y-%m-%d')}")
+                print(f"Ultimo dia para pedir renovacion: {fechas[8].strftime('%Y-%m-%d')}")
+                print(f"Vence (7 años): {fechas[5].strftime('%Y-%m-%d')}")
+            else:
+                print("\nNo se guardo, puede que esa resolucion ya exista!!")
 
     # consultar como va el programa en el centro
     def consultar(self, programa, programa_centro):
