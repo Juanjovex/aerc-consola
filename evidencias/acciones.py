@@ -1,5 +1,4 @@
 import evidencias.evidencia as modelo
-import evaluaciones.acciones
 
 class Acciones:
 
@@ -48,6 +47,7 @@ class Acciones:
                 estado = " (ya tiene evidencia)"
             else:
                 estado = ""
+
             print(f"{item[0]}. {item[1]}{estado}")
             numeros.append(str(item[0]))
         print("0. Volver a las condiciones")
@@ -67,7 +67,7 @@ class Acciones:
         # vuelve a mostrar los items hasta que elija 0
         self.items(usuario, autoevaluacion, condicion)
 
-    # simula que sube la evidencia del item y despues asigna los evaluadores
+    # simula que sube el documento de la evidencia del item
     def subir(self, usuario, autoevaluacion, item):
         # item[2] es el codigo y item[3] lo que debe tener
         print(f"\nItem {item[2]}: {item[3]}")
@@ -88,10 +88,6 @@ class Acciones:
 
         if guardar[0] >= 1:
             print(f"\nPerfecto!! Se subio el archivo {archivo}")
-
-            # guardar[1].id es el id de la evidencia que se acaba de subir
-            print("\nAhora asigna quien va a evaluar esta evidencia")
-            asignar = evaluaciones.acciones.Acciones()
-            asignar.asignarEvidencia(usuario, str(guardar[1].id))
+            print("Ya puedes asignar quien la evalua con la opcion 5")
         else:
             print("\nNo se subio, este item ya tiene evidencia en esta autoevaluacion!!")

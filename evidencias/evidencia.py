@@ -15,7 +15,7 @@ class Evidencia:
         self.usuario_id = usuario_id
         self.condicion_id = condicion_id
 
-    # guardar evidencia con la fecha de hoy
+    # guardar evidencia con su documento y la fecha de hoy
     def guardar(self):
         self.fecha = datetime.datetime.now()
 
@@ -26,9 +26,6 @@ class Evidencia:
         try:
             cursor.execute(sql, evidencia)
             database.commit()
-
-            # id de la evidencia que se acaba de guardar
-            self.id = cursor.lastrowid
             result = [cursor.rowcount, self]
         except:
             result = [0, self]
