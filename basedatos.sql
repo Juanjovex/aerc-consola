@@ -1,18 +1,13 @@
 CREATE DATABASE IF NOT EXISTS rc_consola;
 use rc_consola;
 
-CREATE TABLE roles(
-    id          int(25) auto_increment not null,
-    nombre      varchar(100) not null,
-    CONSTRAINT pk_roles PRIMARY KEY(id),
-    CONSTRAINT uq_rol UNIQUE(nombre)
-)ENGINE=InnoDb;
-
 CREATE TABLE cargos(
     id          int(25) auto_increment not null,
     nombre      varchar(150) not null,
+    tipo        varchar(20) not null,
     CONSTRAINT pk_cargos PRIMARY KEY(id),
-    CONSTRAINT uq_cargo UNIQUE(nombre)
+    CONSTRAINT uq_cargo UNIQUE(nombre),
+    CONSTRAINT ck_cargo_tipo CHECK(tipo IN ('programa', 'centro'))
 )ENGINE=InnoDb;
 
 CREATE TABLE centros(
@@ -35,16 +30,12 @@ CREATE TABLE usuarios(
     email       varchar(255) not null,
     password    varchar(255) not null,
     fecha       date not null,
-    rol_id      int(25) not null,
-    cargo_id    int(25),
+    cargo_id    int(25) not null,
     centro_id   int(25) not null,
-    programa_id int(25),
     CONSTRAINT pk_usuarios PRIMARY KEY(id),
     CONSTRAINT uq_email UNIQUE(email),
-    CONSTRAINT fk_usuario_rol FOREIGN KEY(rol_id) REFERENCES roles(id),
     CONSTRAINT fk_usuario_cargo FOREIGN KEY(cargo_id) REFERENCES cargos(id),
-    CONSTRAINT fk_usuario_centro FOREIGN KEY(centro_id) REFERENCES centros(id),
-    CONSTRAINT fk_usuario_programa FOREIGN KEY(programa_id) REFERENCES programas(id)
+    CONSTRAINT fk_usuario_centro FOREIGN KEY(centro_id) REFERENCES centros(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE programas_centros(
@@ -55,6 +46,16 @@ CREATE TABLE programas_centros(
     CONSTRAINT uq_programa_centro UNIQUE(programa_id, centro_id),
     CONSTRAINT fk_programa_centro_programa FOREIGN KEY(programa_id) REFERENCES programas(id),
     CONSTRAINT fk_programa_centro_centro FOREIGN KEY(centro_id) REFERENCES centros(id)
+)ENGINE=InnoDb;
+
+CREATE TABLE usuarios_programas(
+    id                  int(25) auto_increment not null,
+    usuario_id          int(25) not null,
+    programa_centro_id  int(25) not null,
+    CONSTRAINT pk_usuarios_programas PRIMARY KEY(id),
+    CONSTRAINT uq_usuario_programa UNIQUE(usuario_id, programa_centro_id),
+    CONSTRAINT fk_usuario_programa_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id),
+    CONSTRAINT fk_usuario_programa_programa_centro FOREIGN KEY(programa_centro_id) REFERENCES programas_centros(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE registros_calificados(
@@ -95,8 +96,11 @@ CREATE TABLE items_cargos(
     id          int(25) auto_increment not null,
     item_id     int(25) not null,
     cargo_id    int(25) not null,
+    orden       int(25) not null,
     CONSTRAINT pk_items_cargos PRIMARY KEY(id),
     CONSTRAINT uq_item_cargo UNIQUE(item_id, cargo_id),
+    CONSTRAINT uq_item_orden UNIQUE(item_id, orden),
+    CONSTRAINT ck_item_orden CHECK(orden BETWEEN 1 AND 4),
     CONSTRAINT fk_item_cargo_item FOREIGN KEY(item_id) REFERENCES items(id),
     CONSTRAINT fk_item_cargo_cargo FOREIGN KEY(cargo_id) REFERENCES cargos(id)
 )ENGINE=InnoDb;
@@ -121,8 +125,10 @@ CREATE TABLE evidencias(
     archivo             varchar(255) not null,
     fecha               datetime not null,
     usuario_id          int(25) not null,
+    estado              varchar(20) not null,
     CONSTRAINT pk_evidencias PRIMARY KEY(id),
     CONSTRAINT uq_evidencia_item UNIQUE(autoevaluacion_id, item_id),
+    CONSTRAINT ck_evidencia_estado CHECK(estado IN ('Incompleta', 'Completa')),
     CONSTRAINT fk_evidencia_autoevaluacion FOREIGN KEY(autoevaluacion_id) REFERENCES autoevaluaciones(id),
     CONSTRAINT fk_evidencia_item FOREIGN KEY(item_id) REFERENCES items(id),
     CONSTRAINT fk_evidencia_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
@@ -131,16 +137,14 @@ CREATE TABLE evidencias(
 CREATE TABLE asignaciones(
     id              int(25) auto_increment not null,
     evidencia_id    int(25) not null,
-    evaluador_id    int(25) not null,
-    asignador_id    int(25) not null,
+    item_cargo_id   int(25) not null,
+    usuario_id      int(25) not null,
     fecha           datetime not null,
-    orden           int(25) not null,
     CONSTRAINT pk_asignaciones PRIMARY KEY(id),
-    CONSTRAINT uq_asignacion UNIQUE(evidencia_id, evaluador_id),
-    CONSTRAINT uq_asignacion_orden UNIQUE(evidencia_id, orden),
+    CONSTRAINT uq_asignacion UNIQUE(evidencia_id, usuario_id),
     CONSTRAINT fk_asignacion_evidencia FOREIGN KEY(evidencia_id) REFERENCES evidencias(id),
-    CONSTRAINT fk_asignacion_evaluador FOREIGN KEY(evaluador_id) REFERENCES usuarios(id),
-    CONSTRAINT fk_asignacion_asignador FOREIGN KEY(asignador_id) REFERENCES usuarios(id)
+    CONSTRAINT fk_asignacion_item_cargo FOREIGN KEY(item_cargo_id) REFERENCES items_cargos(id),
+    CONSTRAINT fk_asignacion_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
 )ENGINE=InnoDb;
 
 CREATE TABLE evaluaciones(
@@ -155,28 +159,27 @@ CREATE TABLE evaluaciones(
     CONSTRAINT fk_evaluacion_asignacion FOREIGN KEY(asignacion_id) REFERENCES asignaciones(id)
 )ENGINE=InnoDb;
 
-INSERT INTO roles VALUES(null, 'Aseguramiento de la Calidad');
-INSERT INTO roles VALUES(null, 'Evaluador');
-
-INSERT INTO cargos VALUES(null, 'Aprendiz');
-INSERT INTO cargos VALUES(null, 'Instructor');
-INSERT INTO cargos VALUES(null, 'Egresado');
-INSERT INTO cargos VALUES(null, 'Coordinador Académico');
-INSERT INTO cargos VALUES(null, 'Subdirector de Centro');
-INSERT INTO cargos VALUES(null, 'Dinamizador Planeación');
-INSERT INTO cargos VALUES(null, 'Instructor SENNOVA');
-INSERT INTO cargos VALUES(null, 'Profesional Aseguramiento de la Calidad');
-INSERT INTO cargos VALUES(null, 'Equipo Pedagógico de Centro (EPC)');
-INSERT INTO cargos VALUES(null, 'Profesional ENI');
-INSERT INTO cargos VALUES(null, 'Líder Contrato de Aprendizaje');
-INSERT INTO cargos VALUES(null, 'Profesional Bienestar al Aprendiz');
-INSERT INTO cargos VALUES(null, 'Coordinador de Formación');
-INSERT INTO cargos VALUES(null, 'Profesional Diseño Curricular');
-INSERT INTO cargos VALUES(null, 'Líder Etapa Productiva');
-INSERT INTO cargos VALUES(null, 'Dinamizador SENNOVA');
-INSERT INTO cargos VALUES(null, 'Profesional de Emprendimiento');
-INSERT INTO cargos VALUES(null, 'Coordinador de Administración Educativa');
-INSERT INTO cargos VALUES(null, 'Dinamizador SIGA');
+INSERT INTO cargos VALUES(null, 'Aprendiz', 'programa');
+INSERT INTO cargos VALUES(null, 'Instructor', 'programa');
+INSERT INTO cargos VALUES(null, 'Egresado', 'programa');
+INSERT INTO cargos VALUES(null, 'Coordinador Académico', 'programa');
+INSERT INTO cargos VALUES(null, 'Subdirector de Centro', 'centro');
+INSERT INTO cargos VALUES(null, 'Dinamizador Planeación', 'centro');
+INSERT INTO cargos VALUES(null, 'Instructor SENNOVA', 'centro');
+INSERT INTO cargos VALUES(null, 'Aseguramiento de la Calidad', 'centro');
+INSERT INTO cargos VALUES(null, 'Equipo Pedagógico de Centro (EPC)', 'centro');
+INSERT INTO cargos VALUES(null, 'Profesional ENI', 'centro');
+INSERT INTO cargos VALUES(null, 'Líder Contrato de Aprendizaje', 'centro');
+INSERT INTO cargos VALUES(null, 'Profesional Bienestar al Aprendiz', 'centro');
+INSERT INTO cargos VALUES(null, 'Coordinador de Formación', 'centro');
+INSERT INTO cargos VALUES(null, 'Profesional Diseño Curricular', 'centro');
+INSERT INTO cargos VALUES(null, 'Líder Etapa Productiva', 'centro');
+INSERT INTO cargos VALUES(null, 'Dinamizador SENNOVA', 'centro');
+INSERT INTO cargos VALUES(null, 'Profesional de Emprendimiento', 'centro');
+INSERT INTO cargos VALUES(null, 'Coordinador de Administración Educativa', 'centro');
+INSERT INTO cargos VALUES(null, 'Dinamizador SIGA', 'centro');
+INSERT INTO cargos VALUES(null, 'Líder Egresados', 'centro');
+INSERT INTO cargos VALUES(null, 'Servicios Tecnológicos', 'centro');
 
 INSERT INTO centros VALUES(null, 'Centro Agropecuario', 'Cauca');
 INSERT INTO centros VALUES(null, 'Centro de Teleinformática y Producción Industrial', 'Cauca');
@@ -265,146 +268,193 @@ INSERT INTO items VALUES(null, 9, '9.1.1.1', 'Evidencia que contenga: 1. Fichas 
 INSERT INTO items VALUES(null, 9, '9.1.1.2', 'Plantilla de infraestructura del programa de formación. Nota: (si aplica) En el caso de programas de formación del área de la salud, relacione Actas y/o Informes con análisis de las acciones que realizan conjuntamente el programa con los escenarios de práctica, en sus procesos de certificación, acreditación, reconocimiento como hospital universitario y acciones de mejora. Relacione: Actas y/o Informes que evidencie, en el caso de programas de formación del área de la salud.');
 INSERT INTO items VALUES(null, 9, '9.1.1.3', 'Descripción de la infraestructura tecnológica por parte del operador de servicios tecnológicos.');
 
-INSERT INTO items_cargos VALUES(null, 1, 14);
-INSERT INTO items_cargos VALUES(null, 1, 2);
-INSERT INTO items_cargos VALUES(null, 1, 13);
-INSERT INTO items_cargos VALUES(null, 2, 5);
-INSERT INTO items_cargos VALUES(null, 2, 2);
-INSERT INTO items_cargos VALUES(null, 2, 18);
-INSERT INTO items_cargos VALUES(null, 3, 3);
-INSERT INTO items_cargos VALUES(null, 3, 8);
-INSERT INTO items_cargos VALUES(null, 3, 18);
-INSERT INTO items_cargos VALUES(null, 4, 1);
-INSERT INTO items_cargos VALUES(null, 4, 2);
-INSERT INTO items_cargos VALUES(null, 4, 13);
-INSERT INTO items_cargos VALUES(null, 5, 1);
-INSERT INTO items_cargos VALUES(null, 5, 2);
-INSERT INTO items_cargos VALUES(null, 5, 14);
-INSERT INTO items_cargos VALUES(null, 6, 3);
-INSERT INTO items_cargos VALUES(null, 6, 15);
-INSERT INTO items_cargos VALUES(null, 6, 13);
-INSERT INTO items_cargos VALUES(null, 7, 2);
-INSERT INTO items_cargos VALUES(null, 7, 9);
-INSERT INTO items_cargos VALUES(null, 7, 10);
-INSERT INTO items_cargos VALUES(null, 8, 2);
-INSERT INTO items_cargos VALUES(null, 8, 4);
-INSERT INTO items_cargos VALUES(null, 8, 9);
-INSERT INTO items_cargos VALUES(null, 9, 13);
-INSERT INTO items_cargos VALUES(null, 9, 9);
-INSERT INTO items_cargos VALUES(null, 9, 10);
-INSERT INTO items_cargos VALUES(null, 10, 2);
-INSERT INTO items_cargos VALUES(null, 10, 7);
-INSERT INTO items_cargos VALUES(null, 10, 8);
-INSERT INTO items_cargos VALUES(null, 11, 3);
-INSERT INTO items_cargos VALUES(null, 11, 18);
-INSERT INTO items_cargos VALUES(null, 11, 15);
-INSERT INTO items_cargos VALUES(null, 12, 2);
-INSERT INTO items_cargos VALUES(null, 12, 19);
-INSERT INTO items_cargos VALUES(null, 12, 14);
-INSERT INTO items_cargos VALUES(null, 13, 1);
-INSERT INTO items_cargos VALUES(null, 13, 18);
-INSERT INTO items_cargos VALUES(null, 13, 15);
-INSERT INTO items_cargos VALUES(null, 14, 4);
-INSERT INTO items_cargos VALUES(null, 14, 9);
-INSERT INTO items_cargos VALUES(null, 14, 19);
-INSERT INTO items_cargos VALUES(null, 15, 2);
-INSERT INTO items_cargos VALUES(null, 15, 5);
-INSERT INTO items_cargos VALUES(null, 15, 8);
-INSERT INTO items_cargos VALUES(null, 16, 2);
-INSERT INTO items_cargos VALUES(null, 16, 13);
-INSERT INTO items_cargos VALUES(null, 16, 19);
-INSERT INTO items_cargos VALUES(null, 17, 12);
-INSERT INTO items_cargos VALUES(null, 17, 2);
-INSERT INTO items_cargos VALUES(null, 17, 1);
-INSERT INTO items_cargos VALUES(null, 18, 2);
-INSERT INTO items_cargos VALUES(null, 18, 5);
-INSERT INTO items_cargos VALUES(null, 18, 8);
-INSERT INTO items_cargos VALUES(null, 19, 2);
-INSERT INTO items_cargos VALUES(null, 19, 4);
-INSERT INTO items_cargos VALUES(null, 19, 9);
-INSERT INTO items_cargos VALUES(null, 20, 1);
-INSERT INTO items_cargos VALUES(null, 20, 9);
-INSERT INTO items_cargos VALUES(null, 20, 8);
-INSERT INTO items_cargos VALUES(null, 21, 3);
-INSERT INTO items_cargos VALUES(null, 21, 7);
-INSERT INTO items_cargos VALUES(null, 21, 14);
-INSERT INTO items_cargos VALUES(null, 22, 16);
-INSERT INTO items_cargos VALUES(null, 22, 7);
-INSERT INTO items_cargos VALUES(null, 22, 10);
-INSERT INTO items_cargos VALUES(null, 23, 1);
-INSERT INTO items_cargos VALUES(null, 23, 16);
-INSERT INTO items_cargos VALUES(null, 23, 7);
-INSERT INTO items_cargos VALUES(null, 24, 3);
-INSERT INTO items_cargos VALUES(null, 24, 2);
-INSERT INTO items_cargos VALUES(null, 24, 16);
-INSERT INTO items_cargos VALUES(null, 25, 16);
-INSERT INTO items_cargos VALUES(null, 25, 7);
-INSERT INTO items_cargos VALUES(null, 25, 8);
-INSERT INTO items_cargos VALUES(null, 26, 3);
-INSERT INTO items_cargos VALUES(null, 26, 2);
-INSERT INTO items_cargos VALUES(null, 26, 13);
-INSERT INTO items_cargos VALUES(null, 27, 3);
-INSERT INTO items_cargos VALUES(null, 27, 18);
-INSERT INTO items_cargos VALUES(null, 27, 17);
-INSERT INTO items_cargos VALUES(null, 28, 13);
-INSERT INTO items_cargos VALUES(null, 28, 16);
-INSERT INTO items_cargos VALUES(null, 28, 8);
-INSERT INTO items_cargos VALUES(null, 29, 1);
-INSERT INTO items_cargos VALUES(null, 29, 3);
-INSERT INTO items_cargos VALUES(null, 29, 11);
-INSERT INTO items_cargos VALUES(null, 30, 1);
-INSERT INTO items_cargos VALUES(null, 30, 3);
-INSERT INTO items_cargos VALUES(null, 30, 14);
-INSERT INTO items_cargos VALUES(null, 31, 5);
-INSERT INTO items_cargos VALUES(null, 31, 6);
-INSERT INTO items_cargos VALUES(null, 31, 8);
-INSERT INTO items_cargos VALUES(null, 32, 5);
-INSERT INTO items_cargos VALUES(null, 32, 4);
-INSERT INTO items_cargos VALUES(null, 32, 6);
-INSERT INTO items_cargos VALUES(null, 33, 10);
-INSERT INTO items_cargos VALUES(null, 33, 2);
-INSERT INTO items_cargos VALUES(null, 33, 8);
-INSERT INTO items_cargos VALUES(null, 34, 9);
-INSERT INTO items_cargos VALUES(null, 34, 2);
-INSERT INTO items_cargos VALUES(null, 34, 10);
-INSERT INTO items_cargos VALUES(null, 35, 5);
-INSERT INTO items_cargos VALUES(null, 35, 4);
-INSERT INTO items_cargos VALUES(null, 35, 9);
-INSERT INTO items_cargos VALUES(null, 36, 12);
-INSERT INTO items_cargos VALUES(null, 36, 2);
-INSERT INTO items_cargos VALUES(null, 36, 1);
-INSERT INTO items_cargos VALUES(null, 37, 3);
-INSERT INTO items_cargos VALUES(null, 37, 2);
-INSERT INTO items_cargos VALUES(null, 37, 6);
-INSERT INTO items_cargos VALUES(null, 38, 7);
-INSERT INTO items_cargos VALUES(null, 38, 2);
-INSERT INTO items_cargos VALUES(null, 38, 8);
-INSERT INTO items_cargos VALUES(null, 39, 5);
-INSERT INTO items_cargos VALUES(null, 39, 2);
-INSERT INTO items_cargos VALUES(null, 39, 1);
-INSERT INTO items_cargos VALUES(null, 40, 4);
-INSERT INTO items_cargos VALUES(null, 40, 2);
-INSERT INTO items_cargos VALUES(null, 40, 3);
-INSERT INTO items_cargos VALUES(null, 41, 4);
-INSERT INTO items_cargos VALUES(null, 41, 2);
-INSERT INTO items_cargos VALUES(null, 41, 6);
+INSERT INTO items_cargos VALUES(null, 1, 14, 1);
+INSERT INTO items_cargos VALUES(null, 1, 2, 2);
+INSERT INTO items_cargos VALUES(null, 1, 4, 3);
+INSERT INTO items_cargos VALUES(null, 1, 13, 4);
+INSERT INTO items_cargos VALUES(null, 2, 5, 1);
+INSERT INTO items_cargos VALUES(null, 2, 2, 2);
+INSERT INTO items_cargos VALUES(null, 2, 14, 3);
+INSERT INTO items_cargos VALUES(null, 2, 18, 4);
+INSERT INTO items_cargos VALUES(null, 3, 3, 1);
+INSERT INTO items_cargos VALUES(null, 3, 8, 2);
+INSERT INTO items_cargos VALUES(null, 3, 20, 3);
+INSERT INTO items_cargos VALUES(null, 3, 18, 4);
+INSERT INTO items_cargos VALUES(null, 4, 2, 1);
+INSERT INTO items_cargos VALUES(null, 4, 9, 2);
+INSERT INTO items_cargos VALUES(null, 4, 5, 3);
+INSERT INTO items_cargos VALUES(null, 4, 1, 4);
+INSERT INTO items_cargos VALUES(null, 5, 1, 1);
+INSERT INTO items_cargos VALUES(null, 5, 2, 2);
+INSERT INTO items_cargos VALUES(null, 5, 12, 3);
+INSERT INTO items_cargos VALUES(null, 5, 13, 4);
+INSERT INTO items_cargos VALUES(null, 6, 3, 1);
+INSERT INTO items_cargos VALUES(null, 6, 15, 2);
+INSERT INTO items_cargos VALUES(null, 6, 8, 3);
+INSERT INTO items_cargos VALUES(null, 6, 13, 4);
+INSERT INTO items_cargos VALUES(null, 7, 2, 1);
+INSERT INTO items_cargos VALUES(null, 7, 9, 2);
+INSERT INTO items_cargos VALUES(null, 7, 4, 3);
+INSERT INTO items_cargos VALUES(null, 7, 10, 4);
+INSERT INTO items_cargos VALUES(null, 8, 2, 1);
+INSERT INTO items_cargos VALUES(null, 8, 4, 2);
+INSERT INTO items_cargos VALUES(null, 8, 7, 3);
+INSERT INTO items_cargos VALUES(null, 8, 9, 4);
+INSERT INTO items_cargos VALUES(null, 9, 13, 1);
+INSERT INTO items_cargos VALUES(null, 9, 9, 2);
+INSERT INTO items_cargos VALUES(null, 9, 14, 3);
+INSERT INTO items_cargos VALUES(null, 9, 10, 4);
+INSERT INTO items_cargos VALUES(null, 10, 2, 1);
+INSERT INTO items_cargos VALUES(null, 10, 7, 2);
+INSERT INTO items_cargos VALUES(null, 10, 4, 3);
+INSERT INTO items_cargos VALUES(null, 10, 8, 4);
+INSERT INTO items_cargos VALUES(null, 11, 3, 1);
+INSERT INTO items_cargos VALUES(null, 11, 18, 2);
+INSERT INTO items_cargos VALUES(null, 11, 19, 3);
+INSERT INTO items_cargos VALUES(null, 11, 15, 4);
+INSERT INTO items_cargos VALUES(null, 12, 2, 1);
+INSERT INTO items_cargos VALUES(null, 12, 4, 2);
+INSERT INTO items_cargos VALUES(null, 12, 18, 3);
+INSERT INTO items_cargos VALUES(null, 12, 19, 4);
+INSERT INTO items_cargos VALUES(null, 13, 1, 1);
+INSERT INTO items_cargos VALUES(null, 13, 18, 2);
+INSERT INTO items_cargos VALUES(null, 13, 4, 3);
+INSERT INTO items_cargos VALUES(null, 13, 15, 4);
+INSERT INTO items_cargos VALUES(null, 14, 4, 1);
+INSERT INTO items_cargos VALUES(null, 14, 2, 2);
+INSERT INTO items_cargos VALUES(null, 14, 14, 3);
+INSERT INTO items_cargos VALUES(null, 14, 19, 4);
+INSERT INTO items_cargos VALUES(null, 15, 2, 1);
+INSERT INTO items_cargos VALUES(null, 15, 5, 2);
+INSERT INTO items_cargos VALUES(null, 15, 9, 3);
+INSERT INTO items_cargos VALUES(null, 15, 8, 4);
+INSERT INTO items_cargos VALUES(null, 16, 2, 1);
+INSERT INTO items_cargos VALUES(null, 16, 13, 2);
+INSERT INTO items_cargos VALUES(null, 16, 18, 3);
+INSERT INTO items_cargos VALUES(null, 16, 19, 4);
+INSERT INTO items_cargos VALUES(null, 17, 12, 1);
+INSERT INTO items_cargos VALUES(null, 17, 2, 2);
+INSERT INTO items_cargos VALUES(null, 17, 13, 3);
+INSERT INTO items_cargos VALUES(null, 17, 1, 4);
+INSERT INTO items_cargos VALUES(null, 18, 2, 1);
+INSERT INTO items_cargos VALUES(null, 18, 5, 2);
+INSERT INTO items_cargos VALUES(null, 18, 9, 3);
+INSERT INTO items_cargos VALUES(null, 18, 8, 4);
+INSERT INTO items_cargos VALUES(null, 19, 2, 1);
+INSERT INTO items_cargos VALUES(null, 19, 4, 2);
+INSERT INTO items_cargos VALUES(null, 19, 5, 3);
+INSERT INTO items_cargos VALUES(null, 19, 9, 4);
+INSERT INTO items_cargos VALUES(null, 20, 4, 1);
+INSERT INTO items_cargos VALUES(null, 20, 9, 2);
+INSERT INTO items_cargos VALUES(null, 20, 2, 3);
+INSERT INTO items_cargos VALUES(null, 20, 8, 4);
+INSERT INTO items_cargos VALUES(null, 21, 9, 1);
+INSERT INTO items_cargos VALUES(null, 21, 7, 2);
+INSERT INTO items_cargos VALUES(null, 21, 3, 3);
+INSERT INTO items_cargos VALUES(null, 21, 14, 4);
+INSERT INTO items_cargos VALUES(null, 22, 16, 1);
+INSERT INTO items_cargos VALUES(null, 22, 7, 2);
+INSERT INTO items_cargos VALUES(null, 22, 5, 3);
+INSERT INTO items_cargos VALUES(null, 22, 10, 4);
+INSERT INTO items_cargos VALUES(null, 23, 8, 1);
+INSERT INTO items_cargos VALUES(null, 23, 16, 2);
+INSERT INTO items_cargos VALUES(null, 23, 4, 3);
+INSERT INTO items_cargos VALUES(null, 23, 7, 4);
+INSERT INTO items_cargos VALUES(null, 24, 3, 1);
+INSERT INTO items_cargos VALUES(null, 24, 2, 2);
+INSERT INTO items_cargos VALUES(null, 24, 4, 3);
+INSERT INTO items_cargos VALUES(null, 24, 16, 4);
+INSERT INTO items_cargos VALUES(null, 25, 16, 1);
+INSERT INTO items_cargos VALUES(null, 25, 7, 2);
+INSERT INTO items_cargos VALUES(null, 25, 1, 3);
+INSERT INTO items_cargos VALUES(null, 25, 8, 4);
+INSERT INTO items_cargos VALUES(null, 26, 3, 1);
+INSERT INTO items_cargos VALUES(null, 26, 2, 2);
+INSERT INTO items_cargos VALUES(null, 26, 8, 3);
+INSERT INTO items_cargos VALUES(null, 26, 13, 4);
+INSERT INTO items_cargos VALUES(null, 27, 3, 1);
+INSERT INTO items_cargos VALUES(null, 27, 18, 2);
+INSERT INTO items_cargos VALUES(null, 27, 17, 3);
+INSERT INTO items_cargos VALUES(null, 27, 15, 4);
+INSERT INTO items_cargos VALUES(null, 28, 13, 1);
+INSERT INTO items_cargos VALUES(null, 28, 16, 2);
+INSERT INTO items_cargos VALUES(null, 28, 2, 3);
+INSERT INTO items_cargos VALUES(null, 28, 8, 4);
+INSERT INTO items_cargos VALUES(null, 29, 1, 1);
+INSERT INTO items_cargos VALUES(null, 29, 3, 2);
+INSERT INTO items_cargos VALUES(null, 29, 8, 3);
+INSERT INTO items_cargos VALUES(null, 29, 11, 4);
+INSERT INTO items_cargos VALUES(null, 30, 1, 1);
+INSERT INTO items_cargos VALUES(null, 30, 3, 2);
+INSERT INTO items_cargos VALUES(null, 30, 4, 3);
+INSERT INTO items_cargos VALUES(null, 30, 14, 4);
+INSERT INTO items_cargos VALUES(null, 31, 5, 1);
+INSERT INTO items_cargos VALUES(null, 31, 6, 2);
+INSERT INTO items_cargos VALUES(null, 31, 18, 3);
+INSERT INTO items_cargos VALUES(null, 31, 8, 4);
+INSERT INTO items_cargos VALUES(null, 32, 5, 1);
+INSERT INTO items_cargos VALUES(null, 32, 4, 2);
+INSERT INTO items_cargos VALUES(null, 32, 18, 3);
+INSERT INTO items_cargos VALUES(null, 32, 6, 4);
+INSERT INTO items_cargos VALUES(null, 33, 10, 1);
+INSERT INTO items_cargos VALUES(null, 33, 2, 2);
+INSERT INTO items_cargos VALUES(null, 33, 18, 3);
+INSERT INTO items_cargos VALUES(null, 33, 8, 4);
+INSERT INTO items_cargos VALUES(null, 34, 9, 1);
+INSERT INTO items_cargos VALUES(null, 34, 2, 2);
+INSERT INTO items_cargos VALUES(null, 34, 13, 3);
+INSERT INTO items_cargos VALUES(null, 34, 10, 4);
+INSERT INTO items_cargos VALUES(null, 35, 5, 1);
+INSERT INTO items_cargos VALUES(null, 35, 4, 2);
+INSERT INTO items_cargos VALUES(null, 35, 18, 3);
+INSERT INTO items_cargos VALUES(null, 35, 9, 4);
+INSERT INTO items_cargos VALUES(null, 36, 12, 1);
+INSERT INTO items_cargos VALUES(null, 36, 2, 2);
+INSERT INTO items_cargos VALUES(null, 36, 5, 3);
+INSERT INTO items_cargos VALUES(null, 36, 1, 4);
+INSERT INTO items_cargos VALUES(null, 37, 3, 1);
+INSERT INTO items_cargos VALUES(null, 37, 2, 2);
+INSERT INTO items_cargos VALUES(null, 37, 21, 3);
+INSERT INTO items_cargos VALUES(null, 37, 6, 4);
+INSERT INTO items_cargos VALUES(null, 38, 7, 1);
+INSERT INTO items_cargos VALUES(null, 38, 2, 2);
+INSERT INTO items_cargos VALUES(null, 38, 1, 3);
+INSERT INTO items_cargos VALUES(null, 38, 8, 4);
+INSERT INTO items_cargos VALUES(null, 39, 5, 1);
+INSERT INTO items_cargos VALUES(null, 39, 2, 2);
+INSERT INTO items_cargos VALUES(null, 39, 3, 3);
+INSERT INTO items_cargos VALUES(null, 39, 1, 4);
+INSERT INTO items_cargos VALUES(null, 40, 4, 1);
+INSERT INTO items_cargos VALUES(null, 40, 2, 2);
+INSERT INTO items_cargos VALUES(null, 40, 5, 3);
+INSERT INTO items_cargos VALUES(null, 40, 3, 4);
+INSERT INTO items_cargos VALUES(null, 41, 4, 1);
+INSERT INTO items_cargos VALUES(null, 41, 2, 2);
+INSERT INTO items_cargos VALUES(null, 41, 21, 3);
+INSERT INTO items_cargos VALUES(null, 41, 6, 4);
 
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Aprendiz', 'aprendiz@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 1, 1, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor', 'instructor@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 2, 1, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Egresado', 'egresado@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 3, 1, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Academico', 'coordinador.academico@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 4, 1, 1);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Subdirector', 'subdirector@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 5, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador Planeacion', 'planeacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 6, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor SENNOVA', 'instructor.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 7, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Aseguramiento', 'profesional.aseguramiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 8, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Equipo Pedagogico', 'epc@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 9, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional ENI', 'eni@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 10, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Contrato Aprendizaje', 'contrato.aprendizaje@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 11, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Bienestar', 'bienestar@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 12, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Formacion', 'coordinador.formacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 13, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Diseno Curricular', 'diseno.curricular@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 14, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Etapa Productiva', 'etapa.productiva@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 15, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SENNOVA', 'dinamizador.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 16, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Emprendimiento', 'emprendimiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 17, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Administracion', 'administracion.educativa@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 18, 1, null);
-INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SIGA', 'siga@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 19, 1, null);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Aprendiz', 'aprendiz@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 1, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor', 'instructor@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 2, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Egresado', 'egresado@soy.sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 3, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Academico', 'coordinador.academico@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 4, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Subdirector', 'subdirector@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 5, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador Planeacion', 'planeacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 6, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Instructor SENNOVA', 'instructor.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 7, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Equipo Pedagogico', 'epc@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 9, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional ENI', 'eni@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 10, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Contrato Aprendizaje', 'contrato.aprendizaje@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 11, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Bienestar', 'bienestar@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 12, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Formacion', 'coordinador.formacion@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 13, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Diseno Curricular', 'diseno.curricular@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 14, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Etapa Productiva', 'etapa.productiva@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 15, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SENNOVA', 'dinamizador.sennova@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 16, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Profesional Emprendimiento', 'emprendimiento@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 17, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Coordinador Administracion', 'administracion.educativa@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 18, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Dinamizador SIGA', 'siga@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 19, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Lider Egresados', 'lider.egresados@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 20, 1);
+INSERT INTO usuarios VALUES(null, 'Prueba', 'Servicios Tecnologicos', 'servicios.tecnologicos@sena.edu.co', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', CURDATE(), 21, 1);
+
+INSERT INTO usuarios_programas VALUES(null, 1, 1);
+INSERT INTO usuarios_programas VALUES(null, 2, 1);
+INSERT INTO usuarios_programas VALUES(null, 3, 1);
+INSERT INTO usuarios_programas VALUES(null, 4, 1);
