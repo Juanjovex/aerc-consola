@@ -22,9 +22,9 @@ class Acciones:
 
         return programa
 
-    # elegir un programa del centro del usuario, usuario[8] es su centro
+    # elegir un programa del centro del usuario, usuario[7] es su centro
     def elegirProgramaCentro(self, usuario):
-        lista = modelo.RegistroCalificado(centro_id = usuario[8])
+        lista = modelo.RegistroCalificado(centro_id = usuario[7])
         programas = lista.listarProgramasCentro()
 
         if len(programas) == 0:
@@ -43,7 +43,7 @@ class Acciones:
             print("\nEse programa no esta en la lista!!")
             return None
 
-        elegido = modelo.RegistroCalificado(programa_id, usuario[8])
+        elegido = modelo.RegistroCalificado(programa_id, usuario[7])
         programa = elegido.buscarPrograma()
         programa_centro = elegido.buscarProgramaCentro()
 
@@ -57,14 +57,28 @@ class Acciones:
         programa = self.elegirPrograma()
 
         if programa != None:
-            # el centro es el del aseguramiento de la calidad, usuario[8]
-            datos = modelo.RegistroCalificado(programa[0], usuario[8])
+            # el centro es el del aseguramiento de la calidad, usuario[7]
+            datos = modelo.RegistroCalificado(programa[0], usuario[7])
             centro = datos.buscarCentro()
 
             numero = input("Digita el numero de la resolucion: ")
 
             if numero == "":
                 print("\nDebes digitar el numero de la resolucion!!")
+                return None
+
+            # la fecha de inicio del registro calificado se digita
+            texto = input("Digita la fecha de inicio del registro calificado (AAAA-MM-DD): ")
+
+            # si la fecha no tiene ese formato sale error
+            try:
+                fecha_inicio = datetime.datetime.strptime(texto, "%Y-%m-%d")
+            except:
+                print("\nEsa fecha no es valida, debe ser asi: 2026-12-04")
+                return None
+
+            if fecha_inicio > datetime.datetime.now():
+                print("\nLa fecha no puede ser despues de hoy!!")
                 return None
 
             # simulacion: el documento sale del numero de la resolucion
@@ -85,7 +99,7 @@ class Acciones:
                 programa_centro_id = programa_centro[0]
 
             # usuario[0] es quien registra la resolucion
-            registro = modelo.RegistroCalificado(programa[0], usuario[8], numero, programa_centro_id, documento, usuario[0])
+            registro = modelo.RegistroCalificado(programa[0], usuario[7], numero, programa_centro_id, documento, usuario[0], fecha_inicio)
             guardar = registro.guardar()
 
             if guardar[0] >= 1:
@@ -97,11 +111,11 @@ class Acciones:
                 print(f"Centro: {centro[1]} - {centro[2]}")
                 print(f"Documento: {documento}")
                 print("\n----- Fechas del registro calificado -----")
-                print(f"Fecha de la resolucion: {fechas[4].strftime('%Y-%m-%d')}")
-                print(f"Autoevaluacion 1 (a los 2 años y medio): {fechas[6].strftime('%Y-%m-%d')}")
-                print(f"Autoevaluacion 2 (a los 5 años): {fechas[7].strftime('%Y-%m-%d')}")
-                print(f"Ultimo dia para pedir renovacion: {fechas[8].strftime('%Y-%m-%d')}")
-                print(f"Vence (7 años): {fechas[5].strftime('%Y-%m-%d')}")
+                print(f"Fecha de inicio: {fechas[4].strftime('%Y-%m-%d')}")
+                print(f"Autoevaluacion 1: {fechas[6].strftime('%Y-%m-%d')}")
+                print(f"Autoevaluacion 2: {fechas[7].strftime('%Y-%m-%d')}")
+                print(f"Fecha limite de renovacion: {fechas[8].strftime('%Y-%m-%d')}")
+                print(f"Vence: {fechas[5].strftime('%Y-%m-%d')}")
             else:
                 print("\nNo se guardo, puede que esa resolucion ya exista!!")
 
@@ -127,14 +141,13 @@ class Acciones:
 
         print("\n----- Registro calificado -----")
         print(f"Resolucion: {registro[1]}")
-        print(f"Fecha de la resolucion: {registro[2].date()}")
+        print(f"Fecha de inicio: {registro[2].date()}")
         print(f"Vence: {registro[3].date()}")
 
-        print("\n----- Fechas del registro calificado -----")
-        print(f"Autoevaluacion 1 (a los 2 años y medio): {registro[4].date()}")
-        print(f"Autoevaluacion 2 (a los 5 años): {registro[5].date()}")
-        print(f"Aviso de renovacion (año y medio antes de vencer): {registro[6].date()}")
-        print(f"Ultimo dia para pedir renovacion (6 años menos 1 dia): {registro[7].date()}")
+        print("\n----- Fechas -----")
+        print(f"Autoevaluacion 1: {registro[4].date()}")
+        print(f"Autoevaluacion 2: {registro[5].date()}")
+        print(f"Fecha limite de renovacion: {registro[7].date()}")
 
         # alerta segun las fechas (.date() deja solo el dia, sin la hora)
         if hoy > registro[3].date():
