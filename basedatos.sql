@@ -108,10 +108,8 @@ CREATE TABLE evidencias(
     archivo             varchar(255) not null,
     fecha               datetime not null,
     usuario_id          int(25) not null,
-    estado              varchar(20) not null,
     CONSTRAINT pk_evidencias PRIMARY KEY(id),
     CONSTRAINT uq_evidencia_item UNIQUE(autoevaluacion_id, item_id),
-    CONSTRAINT ck_evidencia_estado CHECK(estado IN ('Incompleta', 'Completa')),
     CONSTRAINT fk_evidencia_autoevaluacion FOREIGN KEY(autoevaluacion_id) REFERENCES autoevaluaciones(id),
     CONSTRAINT fk_evidencia_item FOREIGN KEY(item_id) REFERENCES items(id),
     CONSTRAINT fk_evidencia_usuario FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
