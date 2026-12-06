@@ -7,17 +7,17 @@ cursor = connect[1]
 
 class RegistroCalificado:
 
-    def __init__(self, programa_id = "", centro_id = "", numero = "", programa_centro_id = "", documento = "", usuario_id = None):
+    def __init__(self, programa_id = "", centro_id = "", numero = "", programa_centro_id = "", documento = "", usuario_id = None, fecha_inicio = ""):
         self.programa_id = programa_id
         self.centro_id = centro_id
         self.numero = numero
         self.programa_centro_id = programa_centro_id
         self.documento = documento
         self.usuario_id = usuario_id
+        self.fecha_inicio = fecha_inicio
 
-    # guardar la resolucion con la fecha de hoy y sus fechas calculadas
+    # guardar la resolucion con la fecha en que se otorgo y sus fechas calculadas
     def guardar(self):
-        self.fecha_inicio = datetime.datetime.now()
         inicio = self.fecha_inicio
 
         # fin: 7 años, autoevaluaciones: 2 años y medio y 5 años, renovacion: hasta 6 años menos 1 dia
@@ -128,9 +128,11 @@ class RegistroCalificado:
 
         return result
 
-    # autoevaluaciones del registro calificado
+    # autoevaluaciones del registro calificado, la ultima columna es el numero (1 o 2) segun el orden en que se abrieron
     def listarAutoevaluaciones(self, registro_id):
-        sql = "SELECT * FROM autoevaluaciones WHERE registro_id = %s ORDER BY numero"
+        sql = """SELECT a.*, (SELECT COUNT(*) FROM autoevaluaciones b
+                WHERE b.registro_id = a.registro_id AND b.id <= a.id)
+                FROM autoevaluaciones a WHERE a.registro_id = %s ORDER BY a.id"""
         registro = (registro_id,)
 
         cursor.execute(sql, registro)
